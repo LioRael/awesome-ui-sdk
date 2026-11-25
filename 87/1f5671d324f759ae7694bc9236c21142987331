@@ -1,0 +1,26 @@
+src/components/atlas/desk.js
+  s_c912d069875a57::t_4e398b003b7dc0 9
+src/app/globals.css
+  s_c912d069875a57::t_4e398b003b7dc0 52-53,57,62
+  s_c912d069875a57::t_408232c77326f9 58
+src/components/resource-directory.tsx
+  s_c912d069875a57::t_4e398b003b7dc0 86
+src/lib/featured.ts
+  s_c912d069875a57::t_4e398b003b7dc0 7
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "871f5671d324f759ae7694bc9236c21142987331",
+  "prompts": {},
+  "sessions": {
+    "s_c912d069875a57": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a21123-fb84-7d40-92d4-d9716bfa4306",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "LioRael <leo@lenso.dev>"
+    }
+  }
+}
