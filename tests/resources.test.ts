@@ -38,7 +38,7 @@ test('framework filtering intersects with search and category, including cross-f
 test('search combines words, ignores case and whitespace, and intersects with the category', () => {
   expect(filterResources(resources, '  REACT   stylex ', 'all').map((resource) => resource.name)).toEqual(['Lenso UI']);
   expect(filterResources(resources, 'agent', 'tools').map((resource) => resource.name)).toEqual(['UI SDK Agent Inspector']);
-  expect(filterResources(resources, 'lenso', 'tools')).toEqual([]);
+  expect(filterResources(resources, 'lenso', 'tools').map((resource) => resource.name)).toEqual(['Lenso Design']);
   for (const category of categories) {
     expect(filterResources(resources, '   ', category.id).every((resource) => resource.category === category.id)).toBe(true);
   }
