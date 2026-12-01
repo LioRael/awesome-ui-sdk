@@ -37,7 +37,7 @@ test('framework filtering intersects with search and category, including cross-f
 
 test('search combines words, ignores case and whitespace, and intersects with the category', () => {
   expect(filterResources(resources, '  REACT   stylex ', 'all').map((resource) => resource.name)).toEqual(['Lenso UI']);
-  expect(filterResources(resources, 'agent', 'tools').map((resource) => resource.name)).toEqual(['UI SDK Agent Inspector']);
+  expect(filterResources(resources, 'agent', 'tools').map((resource) => resource.name)).toEqual(['UI Lab', 'UI SDK Agent Inspector']);
   expect(filterResources(resources, 'lenso', 'tools')).toEqual([]);
   for (const category of categories) {
     expect(filterResources(resources, '   ', category.id).every((resource) => resource.category === category.id)).toBe(true);
@@ -46,7 +46,7 @@ test('search combines words, ignores case and whitespace, and intersects with th
 
 test('framework adapters are parsed into their own category and excluded from libraries', () => {
   const adapters = filterResources(resources, '', 'adapters');
-  expect(adapters.map((resource) => resource.name)).toEqual(['ember-ui-sdk', 'ngx-ui-sdk', 'ui-sdk-octane']);
+  expect(adapters.map((resource) => resource.name)).toEqual(['ember-ui-sdk', 'foldkit-ui-sdk', 'ngx-ui-sdk', 'ui-sdk-octane']);
   expect(filterResources(resources, 'framework angular', 'adapters').map((resource) => resource.name)).toEqual(['ngx-ui-sdk']);
   for (const adapter of adapters) {
     expect(filterResources(resources, adapter.name, 'libraries')).toEqual([]);
