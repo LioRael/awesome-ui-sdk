@@ -55,10 +55,11 @@ test('the framework picker combines with category and search and restores shared
   const framework = screen.getByRole('combobox', { name: 'Framework' });
   expect(framework.textContent).toBe('Vue');
   expect(screen.getByRole('heading', { name: 'audio/ui' })).toBeTruthy();
-  expect(screen.queryByRole('heading', { name: 'Lenso UI' })).toBeNull();
+  expect(screen.getByRole('heading', { name: 'Lenso UI' })).toBeTruthy();
 
   await user.type(screen.getByRole('searchbox'), 'lenso');
-  expect(screen.getByText('No matching resources.')).toBeTruthy();
+  expect(screen.queryByRole('heading', { name: 'audio/ui' })).toBeNull();
+  expect(screen.getByRole('heading', { name: 'Lenso UI' })).toBeTruthy();
   await user.click(framework);
   await user.click(await screen.findByRole('option', { name: 'React' }));
   expect(framework.textContent).toBe('React');
