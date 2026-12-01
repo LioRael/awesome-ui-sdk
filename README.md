@@ -63,7 +63,6 @@ An independent community list, unaffiliated with Vercel.
 
 ## Tools
 
-- [Lenso Design](https://github.com/LioRael/lenso-design) - Design token and component distribution toolkit with runnable Solid examples that use UI SDK Toggle and Dialog. It generates installable component source for Tailwind CSS, StyleX, and CSS Modules. [Setup and examples](https://github.com/LioRael/lenso-design#install-a-native-component) · [UI SDK integration](https://github.com/LioRael/lenso-design/blob/main/examples/dialog/index.tsx). <!-- frameworks: solid -->
 - [UI SDK Agent Inspector](https://github.com/Saif1803/uisdk-inspector) - Independent inspector for tracing agent bridge calls and linting UI SDK applications for agent readiness. <!-- frameworks: react -->
 
 ## Examples and showcases

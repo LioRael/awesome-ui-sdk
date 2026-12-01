@@ -16,8 +16,7 @@ test('search, category selection, clearing, and empty-state reset change the ren
   await user.click(screen.getByRole('radio', { name: /^Tools / }));
   expect(screen.getAllByRole('listitem')).toHaveLength(count('tools'));
   await user.type(screen.getByRole('searchbox'), 'lenso');
-  expect(screen.getByRole('heading', { name: 'Lenso Design' })).toBeTruthy();
-  expect(screen.queryByRole('heading', { name: 'Lenso UI' })).toBeNull();
+  expect(screen.getByText('No matching resources.')).toBeTruthy();
   expect(location.search).toBe('?category=tools&q=lenso');
   await user.click(screen.getByRole('button', { name: 'Clear search' }));
   expect(screen.getAllByRole('listitem')).toHaveLength(count('tools'));
@@ -98,10 +97,10 @@ test('the agent can find named controls and search, filter, change the theme, an
 
   let result;
   await act(async () => {
-    result = await agent.act({ steps: [{ ref: 'Search resources', action: 'setValue', args: ['lenso glass'] }] });
+    result = await agent.act({ steps: [{ ref: 'Search resources', action: 'setValue', args: ['lenso'] }] });
   });
   expect(result).toMatchObject({ ok: true });
-  expect((screen.getByRole('searchbox') as HTMLInputElement).value).toBe('lenso glass');
+  expect((screen.getByRole('searchbox') as HTMLInputElement).value).toBe('lenso');
   expect(screen.getAllByRole('listitem')).toHaveLength(1);
 
   const category = snapshot.find((entry) => entry.label === 'Resource category')!;
