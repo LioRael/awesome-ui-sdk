@@ -27,6 +27,7 @@ export type FrameworkFilter = (typeof frameworkFilters)[number]['id'];
 const frameworkIds = new Set<string>(frameworks.map(({ id }) => id));
 
 export type Resource = {
+  id?: string;
   name: string;
   url: string;
   description: string;

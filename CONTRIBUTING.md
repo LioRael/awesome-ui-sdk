@@ -10,15 +10,28 @@ This list covers the ecosystem of [Vercel UI SDK](https://ui-sdk.dev/), develope
 4. Include evidence of that integration in your pull request: public source imports, package dependencies, or explicit documentation. For a closed-source showcase, link to the live site's UI SDK attribution and say that source is unavailable.
 5. Explain what you tried and why you recommend it. Note known limitations, archived status, paid features, or release restrictions when relevant.
 6. Disclose your connection to the project, including when you are its author or maintainer.
-7. Add framework metadata based on the resource's supported UI runtimes. For a library or tool, use its documented integration targets. For a demo or guide, tag the frameworks it shows. Leave the metadata out when the runtime is unclear.
+7. Add framework metadata based on the resource's supported UI runtimes. For a library or tool, use its documented integration targets. For a demo or guide, tag the frameworks it shows. Use an empty framework list when the runtime is unclear.
 
-Use this format, adding a source or demo link when available:
+Create one Markdown file in `content/pages/resources/`. The filename and `id` are a permanent identifier; keep them when renaming a project. For example:
 
 ```markdown
-- [Project name](https://project.example/) - What it provides and how it uses UI SDK. [Source](https://github.com/owner/project). <!-- frameworks: react web-components -->
+---
+id: example-project
+title: Example project
+website: https://project.example/
+category: libraries
+order: 100
+description: What it provides and how it uses UI SDK.
+frameworks: [react, web-components]
+links:
+  - label: Source
+    url: https://github.com/owner/project
+---
 ```
 
-Separate framework IDs with spaces. The Registry recognizes `react`, `vue`, `svelte`, `solid`, `web-components`, `angular`, `ember`, and `octane`. A React resource can run in Next.js or Vite and still uses the `react` label.
+Use an unused integer for `order` and adjust neighboring positions if needed. The Registry recognizes `react`, `vue`, `svelte`, `solid`, `web-components`, `angular`, `ember`, and `octane`. A React resource can run in Next.js or Vite and still uses the `react` label.
+
+Run `bun run catalogue:generate` to refresh the README listing. Do not edit the marked listing by hand; the rest of the README is still handwritten.
 
 Keep entries alphabetical within community categories. Avoid star counts, version numbers, promotional claims, tracking links, and duplicate entries across categories.
 
@@ -56,10 +69,11 @@ The Next.js site has one source tree:
 
 - `src/app/`: routes, metadata, global styles, robots, sitemap, and the social image.
 - `src/components/`: the interactive resource directory, resource list, and UI SDK agent bridge.
-- `src/lib/`: README parsing, filtering, server-side content loading, and site metadata.
+- `src/lib/`: catalogue loading and validation, filtering, and site metadata.
+- `content/pages/resources/`: canonical resource metadata and Markdown. Docs SDK compiles the resource detail content.
 - `tests/`: component, agent, server-rendering, and resource tests.
 
-Use kebab-case for source files and directories, PascalCase for React components, and Next.js's required route filenames. Keep the curated entries in `README.md`; the server reads them during the build and pre-renders the complete collection. Search and category filters run in the browser and restore shared query parameters after hydration. Filtered URLs canonicalize to the homepage.
+Use kebab-case for source files and directories, PascalCase for React components, and Next.js's required route filenames. Keep curated entries in their Markdown files; the build pre-renders the full directory from the validated metadata. Search and category filters run in the browser and restore shared query parameters after hydration. Filtered URLs canonicalize to the homepage.
 
 Use the site’s paper and ink visual language for the atlas and registry. Preserve light/dark themes, keyboard navigation, mobile layout, and the UI SDK agent bridge when changing components.
 

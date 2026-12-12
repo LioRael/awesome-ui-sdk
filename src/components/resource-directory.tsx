@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
+import { flushSync } from 'react-dom';
 import { Button } from '@ui-sdk/react/button';
 import { Input, InputClear, InputGroup } from '@ui-sdk/react/input';
 import { SegmentedControl, SegmentedControlItem } from '@ui-sdk/react/segmented-control';
@@ -8,6 +9,7 @@ import { Select, SelectContent, SelectLabel, SelectTrigger, SelectValue } from '
 import { useShortcut } from '@ui-sdk/react/shortcuts';
 import { categories, filterResources, frameworkFilters, type Category, type FrameworkFilter, type Resource } from '../lib/resources';
 import { ResourceList } from './resource-list';
+import { ThemeButton } from './theme-button';
 import { featuredStudies, studyResourceId } from '../lib/featured';
 import { InkText } from './atlas/ink-text';
 import { InkDetail } from './atlas/ink-detail';
@@ -33,29 +35,6 @@ function readFilters(): DirectoryFilters {
   const category = filters.find((filter) => filter.id === params.get('category'))?.id ?? 'all';
   const framework = frameworkFilters.find((filter) => filter.id === params.get('framework'))?.id ?? 'all';
   return { query: params.get('q') ?? '', category, framework };
-}
-
-function ThemeButton() {
-  function toggleTheme() {
-    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-    document.documentElement.dataset.theme = next;
-    try {
-      localStorage.setItem('awesome-ui-sdk-theme', next);
-    } catch {
-      // Private browsing can disable storage; the current page still changes theme.
-    }
-  }
-
-  return (
-    <Button className="theme-button" aria-label="Toggle color theme" onClick={toggleTheme} title="Toggle light or dark theme">
-      <svg data-theme-icon="light" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-        <circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" />
-      </svg>
-      <svg data-theme-icon="dark" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-        <path d="M20.5 13.2A8.5 8.5 0 0 1 10.8 3.5a8.5 8.5 0 1 0 9.7 9.7Z" />
-      </svg>
-    </Button>
-  );
 }
 
 function isPlainClick(event: MouseEvent<HTMLAnchorElement>) {
@@ -133,7 +112,7 @@ export function ResourceDirectory({ resources }: { resources: Resource[] }) {
     function restoreLocation() {
       const next = readFilters();
       const id = location.hash.slice(1);
-      const resource = resources.find(({ name }) => studyResourceId(name) === id);
+      const resource = resources.find((resource) => studyResourceId(resource) === id);
       if (resource) {
         if (!filterResources([resource], next.query, 'all').length) next.query = '';
         if (next.category !== 'all') next.category = resource.category;
@@ -195,7 +174,7 @@ export function ResourceDirectory({ resources }: { resources: Resource[] }) {
   }
 
   function locate(resource: Resource) {
-    const id = studyResourceId(resource.name);
+    const id = studyResourceId(resource);
     if (!id) return;
     const query = filterResources([resource], selection.query, 'all').length ? selection.query : '';
     const category = selection.category === 'all' ? 'all' : resource.category;
@@ -251,7 +230,11 @@ export function ResourceDirectory({ resources }: { resources: Resource[] }) {
               </InputGroup>
             </div>
             <div className="framework-filter">
-              <Select items={frameworkOptions} value={selection.framework} onValueChange={(framework) => updateSelection({ ...selection, framework: framework ?? 'all' })}>
+              <Select items={frameworkOptions} value={selection.framework} onValueChange={(framework, details) => {
+                const selectFramework = () => updateSelection({ ...selection, framework: framework ?? 'all' });
+                if (details.source === 'agent') flushSync(selectFramework);
+                else selectFramework();
+              }}>
                 <SelectLabel className="framework-label">Framework</SelectLabel>
                 <SelectTrigger className="framework-trigger">
                   <SelectValue />
@@ -260,11 +243,14 @@ export function ResourceDirectory({ resources }: { resources: Resource[] }) {
                 <SelectContent className="framework-options" align="start" sideOffset={5} />
               </Select>
             </div>
-            <SegmentedControl aria-label="Resource category" className="filters" value={selection.category} onValueChange={(value) => {
+            <SegmentedControl aria-label="Resource category" className="filters" value={selection.category} onValueChange={(value, details) => {
               const category = filters.find((filter) => filter.id === value);
-              if (!category) return;
+              if (!category) { details.cancel(); return; }
               if ((registry.current?.getBoundingClientRect().top ?? 0) < 0) registry.current?.scrollIntoView?.({ block: 'start' });
-              updateSelection({ ...selection, category: category.id });
+              const selectCategory = () => updateSelection({ ...selection, category: category.id });
+              // Agent actions read the controlled value before continuing the next step.
+              if (details.source === 'agent') flushSync(selectCategory);
+              else selectCategory();
             }}>
               {filters.map((filter) => (
                 <SegmentedControlItem value={filter.id} key={filter.id}>
