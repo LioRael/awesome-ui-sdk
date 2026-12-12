@@ -4,19 +4,24 @@
   "packageManager": "bun@1.4.4",
   "type": "module",
   "scripts": {
-    "dev": "next dev --hostname 127.0.0.1",
-    "build": "next build && tsc --noEmit",
+    "dev": "node --experimental-strip-types scripts/generate-catalogue.ts --check && next dev --hostname 127.0.0.1",
+    "build": "node --experimental-strip-types scripts/generate-catalogue.ts --check && next build && tsc --noEmit",
     "preview": "next start --hostname 127.0.0.1",
-    "test": "NODE_ENV=test vitest run"
+    "test": "NODE_ENV=test vitest run",
+    "catalogue:generate": "node --experimental-strip-types scripts/generate-catalogue.ts",
+    "catalogue:check": "node --experimental-strip-types scripts/generate-catalogue.ts --check --readme-only"
   },
   "dependencies": {
+    "@docs-sdk-dev/next": "0.8.1",
+    "@docs-sdk-dev/react": "0.8.1",
     "@fontsource-variable/geist": "^5.3.0",
-    "@ui-sdk/core": "^0.1.0-beta.3",
-    "@ui-sdk/react": "^0.1.0-beta.3",
+    "@ui-sdk/core": "0.1.0-beta.24",
+    "@ui-sdk/react": "0.1.0-beta.24",
     "next": "^16.4.6",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "sharp": "0.35.5"
+    "sharp": "0.35.5",
+    "yaml": "2.9.0"
   },
   "devDependencies": {
     "@testing-library/react": "^16.3.3",

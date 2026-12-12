@@ -7,14 +7,15 @@ export const studies = [
   { id: 'vice-city-ui', name: 'Vice City UI', toy: 'wanted', description: 'Explore a GTA VI-inspired React component kit.', integration: 'React dialog and slider primitives' },
 ] as const;
 
-export function studyResourceId(name: string) {
-  const study = studies.find((item) => item.name === name);
+export function studyResourceId(resource: Pick<Resource, 'id' | 'name'>) {
+  if (resource.id) return `resource-${resource.id}`;
+  const study = studies.find((item) => item.name === resource.name);
   return study ? `resource-${study.id}` : undefined;
 }
 
 export function featuredStudies(resources: Resource[]) {
   return studies.flatMap((study) => {
-    const resource = resources.find(({ name }) => name === study.name);
+    const resource = resources.find((resource) => resource.id ? resource.id === study.id : resource.name === study.name);
     if (!resource) return [];
     const source = resource.links.find(({ label }) => label === 'UI SDK integration')
       ?? resource.links.find(({ label }) => label.startsWith('Source'));

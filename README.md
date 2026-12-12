@@ -19,6 +19,8 @@ An independent community list, unaffiliated with Vercel.
 - [Contributing](#contributing)
 - [License](#license)
 
+<!-- catalogue:start -->
+
 ## Official resources
 
 - [UI SDK](https://ui-sdk.dev/) - Official documentation and component reference. [Source](https://github.com/vercel-labs/ui). <!-- frameworks: react vue svelte solid web-components -->
@@ -106,6 +108,8 @@ An independent community list, unaffiliated with Vercel.
 - [unstyled-editor](https://unstyled-editor.vercel.app/) - Lexical rich text editor with UI SDK React toolbars, menus, pickers, and dialogs. UI SDK handles the surrounding controls; Lexical handles document editing. [Source](https://github.com/htmujahid/unstyled-editor) · [UI SDK integration](https://github.com/htmujahid/unstyled-editor/blob/main/src/components/editor/plugins/toolbar/toolbar-plugin.tsx). <!-- frameworks: react -->
 - [Wadsmith](https://wadsmith.com/) - Browser-based Doom map editor with 2D editing and a playable 3D preview. It uses UI SDK React for editor menus, dialogs, and the in-page agent bridge. [Source](https://github.com/sadmann7/wadsmith) · [UI SDK integration](https://github.com/sadmann7/wadsmith/blob/main/src/components/editor/context-menu.tsx). <!-- frameworks: react -->
 - [Winamp UI SDK](https://github.com/rauchg/winamp-ui-sdk) - Web Components recreation of a music player using UI SDK controls, custom primitives, and WebMCP integration. [Demo](https://winamp-ui-sdk.vercel.app/). <!-- frameworks: web-components -->
+
+<!-- catalogue:end -->
 
 ## Selection criteria
 

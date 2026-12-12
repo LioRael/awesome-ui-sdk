@@ -1,5 +1,3 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { parseResources } from './resources';
+import { readCatalogue } from './catalogue';
 
-export const resources = parseResources(readFileSync(join(process.cwd(), 'README.md'), 'utf8'));
+export const resources = readCatalogue();

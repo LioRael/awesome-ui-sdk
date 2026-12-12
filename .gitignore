@@ -6,3 +6,5 @@ output/
 .vercel/
 .next/
 *.tsbuildinfo
+
+.docs-sdk/

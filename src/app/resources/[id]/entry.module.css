@@ -1,0 +1,110 @@
+.entry {
+  max-width: 1080px;
+  padding-block: clamp(44px, 8vw, 100px) clamp(54px, 9vw, 112px);
+}
+
+.heading {
+  padding-bottom: clamp(26px, 4.5vw, 48px);
+  border-bottom: 1px solid var(--rule);
+}
+
+.category {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 32px;
+  width: fit-content;
+  margin: 0 0 19px;
+  color: var(--lead);
+  font: 13px/1.45 var(--mono);
+}
+
+.heading h1 {
+  margin: 0;
+  max-width: 100%;
+  color: var(--ink);
+  font: 900 clamp(3.4rem, 9.4vw, 7.75rem)/.92 var(--display);
+  letter-spacing: -.095em;
+  overflow-wrap: anywhere;
+}
+
+.lead {
+  max-width: 54ch;
+  margin: 23px 0 0;
+  color: var(--quiet);
+  font: 400 clamp(1rem, 2vw, 1.2rem)/1.55 Arial, Helvetica, sans-serif;
+  text-wrap: pretty;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(210px, 1fr);
+  gap: clamp(30px, 6vw, 74px);
+  padding-top: 20px;
+}
+
+.reading, .notes { min-width: 0; }
+
+.reading :global(.group-title), .notes :global(.group-title) {
+  color: var(--quiet);
+}
+
+.prose {
+  max-width: 61ch;
+  color: var(--quiet);
+  line-height: 1.7;
+}
+
+.prose p { margin-block: 13px; }
+.prose h3 { color: var(--ink); }
+.prose a { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
+
+.notes {
+  border-inline-start: 1px solid var(--rule);
+  padding-inline-start: clamp(20px, 4vw, 42px);
+}
+
+.notes dl {
+  display: grid;
+  gap: 0;
+  margin: 3px 0 18px;
+  color: var(--quiet);
+}
+
+.notes dl > div {
+  display: grid;
+  grid-template-columns: 6.5em minmax(0, 1fr);
+  align-items: baseline;
+  gap: 10px;
+  padding-block: 9px;
+}
+
+.notes dt { color: var(--lead); font: 12px/1.5 var(--mono); }
+.notes dd { margin: 0; font: 13px/1.5 var(--mono); overflow-wrap: anywhere; }
+
+.link {
+  color: var(--blue);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--blue) 40%, transparent);
+  text-underline-offset: 4px;
+}
+
+.link:hover { text-decoration-color: var(--blue); }
+.link svg { margin-inline-start: 5px; vertical-align: -.12em; }
+
+.references {
+  display: grid;
+  gap: 10px;
+  margin: 9px 0 0;
+  padding: 0;
+  list-style: none;
+  font: 13px/1.5 var(--mono);
+}
+
+@media (max-width: 690px) {
+  .entry { padding-block: 32px 52px; }
+  .columns { grid-template-columns: 1fr; gap: 24px; padding-top: 12px; }
+  .notes { border-inline-start: 0; padding-inline-start: 0; }
+  .lead { margin-top: 17px; }
+  .heading h1 { letter-spacing: -.075em; }
+}
