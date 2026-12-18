@@ -2,7 +2,7 @@
 id: claymorph-ui
 title: Claymorph UI
 website: https://claymorph-ui.lauroguedes.dev/
-order: 9
+order: 10
 category: libraries
 description: Clay-style wrappers for UI SDK Web Components such as Button and
   Select. A shared WebGL2 shader draws the surfaces and their press animations.

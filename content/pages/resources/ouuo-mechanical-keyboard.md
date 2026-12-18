@@ -2,7 +2,7 @@
 id: ouuo-mechanical-keyboard
 title: ouuo Mechanical Keyboard
 website: https://ouuo.dev/keyboard/
-order: 53
+order: 61
 category: showcases
 description: Interactive mechanical keyboard with a custom UI SDK primitive and
   React slider and switch controls, plus optional sound.

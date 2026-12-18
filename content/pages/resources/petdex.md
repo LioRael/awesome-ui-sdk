@@ -2,7 +2,7 @@
 id: petdex
 title: Petdex
 website: https://petdex.dev/
-order: 58
+order: 66
 category: showcases
 description: Animated pet gallery for coding agents with collection browsing and
   sprite previews. The web gallery uses UI SDK React for controls such as its

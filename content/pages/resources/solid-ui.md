@@ -2,7 +2,7 @@
 id: solid-ui
 title: Solid UI
 website: https://www.solid-ui.com/
-order: 27
+order: 32
 category: libraries
 description: Unofficial shadcn/ui port for Solid 2 with Tailwind CSS styling and
   a copyable registry of UI SDK Solid components such as Dialog and Sheet.

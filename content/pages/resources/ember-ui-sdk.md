@@ -2,7 +2,7 @@
 id: ember-ui-sdk
 title: ember-ui-sdk
 website: https://dhaulagiri.github.io/ui-sdk-ember/
-order: 34
+order: 39
 category: adapters
 description: Unofficial, experimental Ember adapter that renders UI SDK core
   primitives as unstyled Glimmer components.

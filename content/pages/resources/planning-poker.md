@@ -2,7 +2,7 @@
 id: planning-poker
 title: Planning Poker
 website: https://planning-poker.scottmacleod.co/
-order: 59
+order: 67
 category: showcases
 description: Real-time estimation rooms for agile teams with hidden votes and
   simultaneous reveal. Form controls wrap UI SDK React primitives.

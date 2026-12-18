@@ -2,7 +2,7 @@
 id: winamp-ui-sdk
 title: Winamp UI SDK
 website: https://github.com/rauchg/winamp-ui-sdk
-order: 72
+order: 83
 category: showcases
 description: Web Components recreation of a music player using UI SDK controls,
   custom primitives, and WebMCP integration.

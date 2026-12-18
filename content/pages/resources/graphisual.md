@@ -2,7 +2,7 @@
 id: graphisual
 title: Graphisual
 website: https://graphisual.app/
-order: 47
+order: 55
 category: showcases
 description: Interactive graph editor and step-by-step algorithm visualizer with
   styled UI SDK React controls, including Select and Slider.

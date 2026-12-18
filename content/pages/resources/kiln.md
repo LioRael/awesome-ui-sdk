@@ -2,7 +2,7 @@
 id: kiln
 title: Kiln
 website: https://github.com/HoneyPaptan/kiln
-order: 16
+order: 18
 category: libraries
 description: Local design-system showcase for agent interfaces, with styled UI
   SDK controls, a custom composer primitive, and sound cues driven by component

@@ -2,7 +2,7 @@
 id: perpetual
 title: Perpetual
 website: https://rolex-ui-sdk.vercel.app/
-order: 57
+order: 65
 category: showcases
 description: Interactive wristwatch with custom UI SDK watch and crown
   primitives, Web Components bindings, and agent actions; three.js renders the

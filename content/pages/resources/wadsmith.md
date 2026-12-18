@@ -2,7 +2,7 @@
 id: wadsmith
 title: Wadsmith
 website: https://wadsmith.com/
-order: 71
+order: 82
 category: showcases
 description: Browser-based Doom map editor with 2D editing and a playable 3D
   preview. It uses UI SDK React for editor menus, dialogs, and the in-page agent

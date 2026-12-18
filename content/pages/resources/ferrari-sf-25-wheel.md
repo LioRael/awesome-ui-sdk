@@ -2,7 +2,7 @@
 id: ferrari-sf-25-wheel
 title: Ferrari SF-25 Wheel
 website: https://alexandrejoly.me/lab/formula-1
-order: 46
+order: 53
 category: showcases
 description: Interactive 2025 Formula 1 steering wheel whose buttons, rotaries,
   and thumbwheels use UI SDK React Button, Slider, and Toggle, beside a

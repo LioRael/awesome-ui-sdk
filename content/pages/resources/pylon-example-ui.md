@@ -2,7 +2,7 @@
 id: pylon-example-ui
 title: Pylon Example UI
 website: https://github.com/pylonsync/pylon/tree/main/examples/_shared
-order: 61
+order: 69
 category: showcases
 description: Shared React controls for Pylon's runnable full-stack examples,
   with styled wrappers around UI SDK primitives such as Select.

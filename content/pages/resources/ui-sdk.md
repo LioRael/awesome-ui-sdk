@@ -2,7 +2,7 @@
 id: ui-sdk
 title: UI SDK
 website: https://ui-sdk.dev/
-order: 0
+order: 1
 category: official
 description: Official documentation and component reference.
 frameworks:

@@ -2,7 +2,7 @@
 id: ui-lab
 title: UI Lab
 website: https://ui-lab.lucien-loua.workers.dev/
-order: 38
+order: 43
 category: tools
 description: Interactive UI SDK React playground with an agent console for
   inspecting snapshots and running actions. A read-only MCP server provides

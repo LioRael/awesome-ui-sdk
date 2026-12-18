@@ -2,7 +2,7 @@
 id: agent-ui
 title: agent-ui
 website: https://kindui.dev/
-order: 7
+order: 8
 category: libraries
 description: AI interface components with custom UI SDK primitives for
   composers, conversations, tool calls, and approvals, with React, Vue, Svelte,

@@ -2,7 +2,7 @@
 id: open-intelligent-ui
 title: Open Intelligent UI
 website: https://open-intelligent-ui.pages.dev/
-order: 22
+order: 25
 category: libraries
 description: Intelligent Generative UI without a component catalog — the model
   builds pages on UI SDK and DESIGN.md.

@@ -2,7 +2,7 @@
 id: lagaf
 title: lagaf
 website: https://lagaf.fly.dev/
-order: 48
+order: 56
 category: showcases
 description: Full-screen animated chart slides for metrics displays, using UI
   SDK React menus, selectors, and sliders for chart settings. Local setup

@@ -2,7 +2,7 @@
 id: epoch
 title: Epoch
 website: https://moladukes.github.io/epoch/
-order: 45
+order: 51
 category: showcases
 description: Music player with five visual eras sharing UI SDK React controls
   and an agent bridge. Audio playback, synthesis, and equalization use Web
