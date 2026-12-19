@@ -34,7 +34,7 @@ const migrateAppearance = `try{const storage=localStorage,previous=storage.getIt
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" data-docs-preset="default" data-docs-renderer="react" data-docs-theme-scope="" suppressHydrationWarning>
+    <html lang="en" data-docs-preset="default" data-docs-renderer="react" data-docs-theme-scope="" data-docs-site-root="" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: migrateAppearance + appearanceScript }} />
         <style>{themeTokenStyles(resolveTheme())}</style>

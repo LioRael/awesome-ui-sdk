@@ -2,7 +2,6 @@ import Link from 'next/link';
 import { SearchDialog, ThemeSwitcher } from '@docs-sdk-dev/react/client';
 import { pageActionsTheme } from '@docs-sdk-dev/react/page-actions';
 import '@docs-sdk-dev/react/page-actions.css';
-import './docs-page.css';
 import { DocsPage, type PresentedPage } from '@docs-sdk-dev/react/server';
 
 const readerActions = pageActionsTheme({
