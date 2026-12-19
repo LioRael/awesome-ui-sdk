@@ -47,18 +47,35 @@ vec3 polishedHand(vec3 base, vec2 p, float angle, float reach, float tail, float
   bevel += .13*pow(max(0.,cos(angle-watchLight-.63)),12.);
   return mix(base,gold(bevel),silhouette);
 }
-float segment(vec2 p, vec2 a, vec2 b) {
-  vec2 path=b-a;
-  return length(p-a-path*clamp(dot(p-a,path)/dot(path,path),0.,1.));
+vec2 rotateMaterial(vec2 p,float angle) {
+  float si=sin(angle),co=cos(angle);
+  return mat2(co,-si,si,co)*p;
 }
-vec3 documentPlate(vec3 base, vec2 p, vec2 extent, vec3 low, vec3 high) {
-  float signedSurface=roundedBox(p,extent,.022);
-  float shadow=roundedBox(p+vec2(-.007,.014),extent,.022);
-  base *= 1.-.30*exp(-max(0.,shadow)*49.);
-  float glaze=smoothstep(-extent.y,extent.y,p.y);
-  vec3 face=mix(low,high,glaze);
-  vec3 c=mix(base,face,disk(signedSurface));
-  return mix(c,mix(high,vec3(.82,.73,.91),.55),ink(signedSurface,.0005)*(.32+glaze*.38));
+vec3 nickel(float t) {
+  t=clamp(t,0.,1.);
+  vec3 soot=vec3(.10,.118,.142);
+  vec3 steel=vec3(.45,.50,.56);
+  vec3 silver=vec3(.91,.93,.98);
+  return mix(mix(soot,steel,smoothstep(0.,.52,t)),silver,smoothstep(.48,1.,t));
+}
+vec3 folioPage(vec3 base,vec2 p,vec3 tint,float lamp) {
+  vec2 bounds=vec2(.179,.218);
+  float body=roundedBox(p,bounds,.027);
+  float outer=roundedBox(p+vec2(-.005,.013),bounds,.029);
+  base*=1.-.53*exp(-max(0.,outer)*40.);
+  base=mix(base,nickel(.24+.29*lamp),disk(outer));
+  float directional=smoothstep(-.20,.23,(p.x*.54+p.y*.75)+lamp*.022);
+  float band=exp(-squared((p.y-p.x*.65-.136-lamp*.024)/.038));
+  float brush=.022*cos(p.y*1780.)+.013*cos(p.y*3730.);
+  base=mix(base,nickel(.56+.19*directional+.21*band+brush),disk(body));
+  float bevel=ink(body,.0009);
+  base=mix(base,nickel(.73+.19*band),bevel*(.32+.43*directional));
+  float gasket=roundedBox(p,vec2(.169,.207),.022);
+  base=mix(base,vec3(.075,.064,.10),disk(gasket));
+  float display=roundedBox(p-vec2(0.,.002),vec2(.161,.198),.018);
+  vec3 glass=tint*(.75+.37*smoothstep(-.197,.198,p.y)) + vec3(.029,.022,.043)*band;
+  base=mix(base,glass,disk(display));
+  return base;
 }
 void main() {
   vec2 uv = gl_FragCoord.xy / size;
@@ -136,65 +153,70 @@ void main() {
     float crystal = exp(-squared((p.y-p.x*.62-.14)/.047))*disk(r-.258);
     c += vec3(.055,.047,.033)*crystal;
   } else if (kind < 2.5) {
-    // Brushed chassis, inset fader rails and peak-style level ladders.
-    float bloom = exp(-3.7*length((uv-vec2(.53,.78))*vec2(1.,.83)));
-    c = mix(vec3(.036,.049,.043),vec3(.19,.29,.22),bloom);
-    vec2 chassis = p - vec2(0.,-.026);
-    float rim = roundedBox(chassis,vec2(.386,.328),.064);
-    float rimShadow = roundedBox(chassis+vec2(-.008,.019),vec2(.392,.331),.064);
-    c *= 1.-.56*exp(-max(0.,rimShadow)*42.);
-    float brush = .017*cos(p.y*1800.) + .009*cos(p.y*3430.);
-    float panelLight = smoothstep(-.35,.32,chassis.y);
-    vec3 plate = mix(vec3(.047,.069,.057),vec3(.15,.21,.163),panelLight)+brush*.35;
-    c = mix(c,plate,disk(rim));
-    c = mix(c,mix(vec3(.16,.23,.178),vec3(.49,.61,.49),panelLight),ink(rim,.0016)*.88);
-    c = mix(c,vec3(.023,.035,.029),ink(roundedBox(chassis,vec2(.374,.314),.053),.0013)*.72);
-    float col = clamp(floor((p.x+.315)/.105), 0., 5.);
-    float x = p.x+.2625-col*.105;
-    float level = 0.;
-    for (int i=0; i<6; i++) if (abs(float(i)-col)<.1) level=levels[i];
-    float y = (level-.5)*.51;
-
-    // Scale graduations and a separate, segmented visual meter per channel.
-    float ticks = step(.81,cos((p.y+.255)*123.2))*disk(box(vec2(x+.024,p.y),vec2(.006,.254)));
-    c += vec3(.22,.32,.26)*ticks*.77;
+    // Anodized alloy rim, graphite finish and machined fader caps.
+    float bloom=exp(-3.7*length((uv-vec2(.44,.78))*vec2(1.,.83)));
+    c=mix(vec3(.038,.047,.052),vec3(.17,.22,.228),bloom);
+    vec2 chassis=p-vec2(0.,-.026);
+    float rim=roundedBox(chassis,vec2(.386,.328),.064);
+    float rimShadow=roundedBox(chassis+vec2(-.006,.021),vec2(.390,.331),.064);
+    c*=1.-.65*exp(-max(0.,rimShadow)*42.);
+    float brush=.022*cos(p.y*1900.)+.01*cos(p.y*3560.);
+    float panelLight=smoothstep(-.31,.31,chassis.y);
+    float panelSweep=exp(-squared((chassis.y+chassis.x*.45-.162)/.075));
+    c=mix(c,nickel(.35+.35*panelLight+.23*panelSweep+brush),disk(rim));
+    c=mix(c,nickel(.50+.44*panelLight),ink(rim,.0014)*.9);
+    float inner=roundedBox(chassis,vec2(.369,.309),.052);
+    vec3 plate=mix(vec3(.050,.060,.064),vec3(.145,.17,.169),panelLight)+brush*.55;
+    c=mix(c,plate,disk(inner));
+    c=mix(c,vec3(.018,.029,.027),ink(inner,.0010)*.84);
+    vec2 screw=vec2(abs(chassis.x)-.335,abs(chassis.y)-.267);
+    float bolt=length(screw);
+    c=mix(c,nickel(.39+.32*smoothstep(-.010,.011,screw.y)),disk(bolt-.011));
+    c=mix(c,vec3(.065,.080,.082),disk(box(rotateMaterial(screw,.46),vec2(.007,.0009)))*.9);
+    float col=clamp(floor((p.x+.315)/.105),0.,5.);
+    float x=p.x+.2625-col*.105;
+    float level=0.;
+    for (int i=0; i<6; i++) if(abs(float(i)-col)<.1) level=levels[i];
+    float y=(level-.5)*.51;
+    float bay=roundedBox(vec2(x-.011,p.y),vec2(.043,.265),.009);
+    c=mix(c,mix(plate*.72,plate*1.03,panelLight),disk(bay)*.79);
+    float ticks=step(.81,cos((p.y+.255)*123.2))*disk(box(vec2(x+.025,p.y),vec2(.007,.254)));
+    c+=vec3(.35,.40,.39)*ticks*.68;
     float meterPos=clamp((p.y+.255)/.51,0.,1.);
-    float led=step(.26,fract(meterPos*17.))*disk(box(vec2(x-.036,p.y),vec2(.0058,.255)));
+    float led=step(.27,fract(meterPos*17.))*disk(box(vec2(x-.035,p.y),vec2(.006,.255)));
     float lit=step(meterPos,level);
-    vec3 ledColor=mix(vec3(.48,.88,.64),vec3(.98,.66,.27),smoothstep(.72,.94,meterPos));
-    c += led*mix(vec3(.105,.15,.111),ledColor,lit)*.83;
-
+    vec3 ledColor=mix(vec3(.43,.92,.76),vec3(.98,.69,.35),smoothstep(.72,.94,meterPos));
+    c+=led*mix(vec3(.078,.105,.099),ledColor,lit)*.94;
     float rail=roundedBox(vec2(x,p.y),vec2(.009,.263),.007);
-    c=mix(c,vec3(.027,.042,.033),disk(rail));
-    c=mix(c,vec3(.32,.40,.34),ink(rail,.0011)*.52);
-    float travel = disk(box(vec2(x,p.y-(y-.255)*.5),vec2(.0024,(y+.255)*.5)));
-    c+=vec3(.23,.47,.32)*travel;
+    c=mix(c,vec3(.018,.029,.029),disk(rail));
+    c=mix(c,nickel(.39+.20*panelLight),ink(rail,.0008)*.52);
     vec2 cap=vec2(x,p.y-y);
-    float capShadow=roundedBox(cap+vec2(-.002,.007),vec2(.026,.018),.006);
-    c*=1.-.65*disk(capShadow);
-    float capEdge=roundedBox(cap,vec2(.027,.018),.005);
-    vec3 capMetal=mix(vec3(.16,.23,.18),vec3(.74,.82,.75),smoothstep(-.018,.018,cap.y));
-    c=mix(c,capMetal+brush*.75,disk(capEdge));
-    c=mix(c,vec3(.76,.93,.82),ink(capEdge,.0009)*smoothstep(-.008,.018,cap.y)*.71);
-    c=mix(c,vec3(.09,.14,.11),disk(box(cap,vec2(.020,.0014)))*.86);  } else {
-    // Real labels on three shader plates; a split path animates the publication.
-    vec3 halo=vec3(.32,.24,.45)*exp(-4.2*length((p-vec2(0.,.12))*vec2(.93,1.12)));
-    c=vec3(.071,.058,.096)+halo;
-    float link=segment(p,vec2(0.,.117),vec2(0.,.016));
-    link=min(link,segment(p,vec2(-.192,.016),vec2(.192,.016)));
-    link=min(link,segment(p,vec2(-.192,.016),vec2(-.192,-.056)));
-    link=min(link,segment(p,vec2(.192,.016),vec2(.192,-.056)));
-    c+=vec3(.24,.15,.40)*exp(-link*42.)*.68;
-    c=mix(c,vec3(.64,.48,.84),disk(link-.0028)*.86);
-    float progress=fract(time*.70);
-    float tx=max(0.,progress-.30)/.57*.192;
-    float ty=progress<.30 ? mix(.116,.016,progress/.30) : .016;
-    if(progress>.87) { tx=.192; ty=mix(.016,-.054,(progress-.87)/.13); }
-    float signal=length(vec2(abs(p.x)-tx,p.y-ty));
-    c+=vec3(.63,.43,.95)*exp(-signal*101.)*.94;
-    c=documentPlate(c,p-vec2(0.,.186),vec2(.175,.08),vec3(.25,.185,.355),vec3(.43,.31,.57));
-    c=documentPlate(c,p-vec2(-.192,-.139),vec2(.175,.092),vec3(.20,.155,.277),vec3(.35,.27,.47));
-    c=documentPlate(c,p-vec2(.192,-.139),vec2(.175,.092),vec3(.19,.14,.267),vec3(.31,.23,.43));
+    float capShadow=roundedBox(cap+vec2(-.002,.010),vec2(.028,.019),.006);
+    c*=1.-.77*disk(capShadow);
+    float capEdge=roundedBox(cap,vec2(.029,.019),.006);
+    float capLight=smoothstep(-.02,.018,cap.y);
+    float capCrest=exp(-squared((cap.y-.009)/.0027));
+    c=mix(c,nickel(.29+.54*capLight+.26*capCrest+brush),disk(capEdge));
+    c=mix(c,nickel(.90),ink(capEdge,.001)*capLight*.68);
+    c=mix(c,vec3(.057,.083,.084),disk(box(cap,vec2(.023,.0017)))*.92);  } else {
+    // A metal-bound open folio: the same content in two reading formats.
+    float glow=exp(-3.2*length((p-vec2(0.,.105))*vec2(.92,1.12)));
+    c=vec3(.066,.052,.089)+vec3(.303,.253,.40)*glow;
+    float lamp=.5+.5*sin(time*.64+.65);
+    float floorShadow=exp(-dot(p-vec2(.018,-.141),p-vec2(.018,-.141))*13.);
+    c*=1.-.28*floorShadow;
+    vec2 cover=p-vec2(0.,-.008);
+    float spineBacking=roundedBox(cover,vec2(.367,.228),.036);
+    c=mix(c,nickel(.17+.18*smoothstep(-.21,.21,p.y)),disk(spineBacking)*.9);
+    vec2 web=rotateMaterial(p-vec2(-.178,.030),.066);
+    vec2 md=rotateMaterial(p-vec2(.178,.030),-.066);
+    c=folioPage(c,web,vec3(.775,.755,.855),lamp);
+    c=folioPage(c,md,vec3(.151,.126,.206),1.-lamp);
+    float crease=roundedBox(p-vec2(0.,.026),vec2(.009,.197),.007);
+    float spineShade=.19+.42*exp(-squared((p.x+.003)/.0028));
+    c=mix(c,nickel(spineShade),disk(crease)*.90);
+    float clip=roundedBox(p+vec2(0.,.146),vec2(.025,.017),.006);
+    c=mix(c,nickel(.45+.42*smoothstep(-.161,-.13,p.y)),disk(clip)*.93);
   }
   gl_FragColor = vec4(clamp(c + grain,0.,1.),1.);
 }

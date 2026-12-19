@@ -22,7 +22,7 @@ export function resourceShowcase(hero: string, resources: readonly CatalogueEntr
     const arrow = '<svg class="showcase-arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4.25 11.75 11.75 4.25m-6.1 0h6.1v6.1" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     const details = `<a class="showcase-detail-link" aria-label="View ${escape(name)} details" href="/resources/${id}">${arrow}</a>`;
     const model = motif === 'docs'
-      ? '<div class="showcase-doc-model" aria-hidden="true"><span class="doc-node doc-source"><small>Source</small><strong>Button.mdx</strong></span><span class="doc-node doc-web"><small>Web</small><strong>Button</strong></span><span class="doc-node doc-markdown"><small>Markdown</small><strong># Button</strong></span></div>'
+      ? '<div class="showcase-doc-model" aria-hidden="true"><span class="doc-node doc-web"><small>Web</small><strong>Button</strong><i class="doc-rule"></i><i class="doc-rule doc-rule-short"></i><span class="doc-preview-chip">Preview</span></span><span class="doc-node doc-markdown"><small>Markdown</small><strong># Button</strong><i class="doc-rule"></i><i class="doc-rule doc-rule-short"></i><code>`Button`</code></span></div>'
       : '';
     const interactive = motif === 'wheel' || motif === 'audio';
     return `<div class="showcase-tile${interactive ? ' showcase-interactive' : ''}" data-motif="${motif}">${art}${model}${caption}${details}${interactive ? '<div class="showcase-interaction-slot"></div>' : ''}</div>`;

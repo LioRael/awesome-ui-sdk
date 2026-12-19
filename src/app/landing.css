@@ -155,53 +155,59 @@ main[data-docs-islands-landing] .landing-composition .landing-link-primary {
   inline-size: 16px; block-size: 8px; background: #bcf7db; border-radius: 2px;
 }
 
-/* Real labels sit in the same coordinate system as the shader's three nodes. */
-.showcase-doc-model {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
+/* The labels occupy the two etched displays in the shader's metal folio. */
+.showcase-doc-model { position: absolute; inset: 0; pointer-events: none; }
 .doc-node {
   position: absolute;
-  inset: calc(42% - var(--doc-y) * var(--showcase-unit))
+  inset: calc(42% - .030 * var(--showcase-unit))
     auto auto calc(50% + var(--doc-x) * var(--showcase-unit));
   translate: -50% -50%;
+  rotate: var(--doc-tilt);
   display: grid;
-  align-content: center;
+  align-content: start;
   justify-items: start;
-  gap: clamp(2px, .9cqi, 5px);
+  gap: calc(.017 * var(--showcase-unit));
   box-sizing: border-box;
-  inline-size: calc(.35 * var(--showcase-unit));
-  block-size: calc(var(--doc-height) * var(--showcase-unit));
-  padding-inline: calc(.032 * var(--showcase-unit));
-  border-radius: clamp(5px, 2cqi, 12px);
-  color: #f4edf9;
+  inline-size: calc(.32 * var(--showcase-unit));
+  block-size: calc(.396 * var(--showcase-unit));
+  padding: calc(.039 * var(--showcase-unit)) calc(.026 * var(--showcase-unit));
+  border-radius: clamp(5px, 2cqi, 11px);
+  line-height: 1;
 }
 .doc-node small {
-  color: #d8c9e7;
-  font-size: clamp(8px, 3.2cqi, 11px);
-  font-weight: 520;
-  line-height: 1;
-  letter-spacing: .025em;
+  font-size: clamp(8px, 2.8cqi, 11px);
+  font-weight: 650;
+  letter-spacing: .065em;
+  text-transform: uppercase;
 }
 .doc-node strong {
-  font-size: clamp(11px, 4.7cqi, 19px);
+  margin-block-end: calc(.013 * var(--showcase-unit));
+  font-size: clamp(10px, 4.55cqi, 17px);
   font-weight: 620;
-  line-height: 1.05;
   white-space: nowrap;
 }
-.doc-source { --doc-y: .186; --doc-x: 0; --doc-height: .16; }
-.doc-web { --doc-y: -.139; --doc-x: -.192; --doc-height: .184; }
-.doc-markdown { --doc-y: -.139; --doc-x: .192; --doc-height: .184; }
-.doc-source strong, .doc-markdown strong {
+.doc-web { --doc-x: -.178; --doc-tilt: -3.78deg; color: #322941; }
+.doc-markdown { --doc-x: .178; --doc-tilt: 3.78deg; color: #f0eaf9; }
+.doc-markdown strong, .doc-markdown code {
   font-family: var(--docs-typography-mono, ui-monospace, monospace);
-  font-size: clamp(7px, 4.1cqi, 15px);
-  font-weight: 560;
+  font-size: clamp(8px, 4.15cqi, 15px);
+  font-weight: 590;
+  white-space: nowrap;
 }
-.showcase-tile:not(:has(canvas[data-rendered])) .doc-node {
-  background: #3f3350;
-  box-shadow: inset 0 0 0 1px #b9a2d466;
+.doc-rule { inline-size: 96%; block-size: max(1px, calc(.009 * var(--showcase-unit))); background: currentColor; opacity: .27; border-radius: 5px; }
+.doc-rule-short { inline-size: 70%; }
+.doc-preview-chip, .doc-markdown code {
+  display: inline-block;
+  padding: .31em .49em;
+  margin-block-start: .23em;
+  border-radius: .40em;
+  font-size: clamp(7px, 3.0cqi, 11px);
+  line-height: 1;
 }
+.doc-preview-chip { color: #eee6ff; background: #594777; font-weight: 620; }
+.doc-markdown code { color: #d4c3f0; background: #6e559155; }
+.showcase-tile:not(:has(canvas[data-rendered])) .doc-web { background: #b5adca; }
+.showcase-tile:not(:has(canvas[data-rendered])) .doc-markdown { background: #30293d; }
 .showcase-channel-label {
   position: absolute;
   inset: calc(100% + .018 * var(--showcase-unit)) 0 auto;

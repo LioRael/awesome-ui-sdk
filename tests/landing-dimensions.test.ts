@@ -24,7 +24,6 @@ describe('Islands landing and catalogue dimensions', () => {
     expect(home.match(/class="showcase-detail-link"/g)).toHaveLength(4);
     expect(home.match(/<svg class="showcase-arrow"/g)).toHaveLength(4);
     expect(home).toContain('aria-label="View Docs SDK details"');
-    expect(home).toContain('<small>Source</small><strong>Button.mdx</strong>');
     expect(home).toContain('<small>Web</small><strong>Button</strong>');
     expect(home).toContain('<small>Markdown</small><strong># Button</strong>');
     expect(home).not.toContain('href="/resources/vice-city-ui"');
