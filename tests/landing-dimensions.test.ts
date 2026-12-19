@@ -23,7 +23,9 @@ describe('Islands landing and catalogue dimensions', () => {
     expect(home).toContain('aria-label="View audio/ui details"');
     expect(home.match(/class="showcase-detail-link"/g)).toHaveLength(4);
     expect(home.match(/<svg class="showcase-arrow"/g)).toHaveLength(4);
-    for (const id of ['clickwheel', 'perpetual', 'audio-ui', 'vice-city-ui']) {
+    expect(home).toContain('aria-label="View Docs SDK details"');
+    expect(home).not.toContain('href="/resources/vice-city-ui"');
+    for (const id of ['clickwheel', 'perpetual', 'audio-ui', 'docs-sdk-solid-site']) {
       expect(home).toContain(`href="/resources/${id}"`);
     }
   });

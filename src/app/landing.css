@@ -58,7 +58,7 @@ main[data-docs-islands-landing] .landing-composition .landing-link-primary {
 .showcase-tile[data-motif="wheel"] { --art-base: #151c30; --art-tint: #6578ae; }
 .showcase-tile[data-motif="watch"] { --art-base: #242827; --art-tint: #9a8060; }
 .showcase-tile[data-motif="audio"] { --art-base: #0d2621; --art-tint: #5f9977; }
-.showcase-tile[data-motif="city"] { --art-base: #321835; --art-tint: #aa5473; }
+.showcase-tile[data-motif="docs"] { --art-base: #211d32; --art-tint: #6e5b92; }
 .showcase-tile::after {
   content: '';
   position: absolute;

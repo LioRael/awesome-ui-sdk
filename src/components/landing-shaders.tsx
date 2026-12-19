@@ -5,7 +5,7 @@ import { createPortal } from 'react-dom';
 import { turn, watchHands } from '../lib/showcase-motion';
 import { initialLevels, ShowcaseFaders, ShowcaseWheel } from './showcase-controls';
 
-const motifs = ['wheel', 'watch', 'audio', 'city'] as const;
+const motifs = ['wheel', 'watch', 'audio', 'docs'] as const;
 
 const vertex = `
 attribute vec2 p;
@@ -46,6 +46,29 @@ vec3 polishedHand(vec3 base, vec2 p, float angle, float reach, float tail, float
   float bevel = .18 + .7*smoothstep(-.17,.21,local.y/(width*taper));
   bevel += .13*pow(max(0.,cos(angle-watchLight-.63)),12.);
   return mix(base,gold(bevel),silhouette);
+}
+vec2 paperAngle(vec2 p, float angle) {
+  float sinAngle = sin(angle), cosAngle = cos(angle);
+  return mat2(cosAngle,-sinAngle,sinAngle,cosAngle)*p;
+}
+vec3 paper(vec3 base, vec2 p, vec2 extent, vec3 tint, float alpha) {
+  float silhouette = roundedBox(p,extent,.023);
+  base *= 1.-.30*exp(-max(0.,roundedBox(p+vec2(-.014,.018),extent,.027))*37.);
+  float glaze = exp(-12.*abs(p.y-p.x*.66-.114));
+  vec3 surface = tint*(.72+.22*smoothstep(-.21,.20,p.y)) + glaze*vec3(.076,.068,.083);
+  vec3 c = mix(base,surface,disk(silhouette)*alpha);
+  return mix(c,tint+vec3(.27,.24,.30),ink(silhouette,.0014)*(.27+.30*glaze));
+}
+float rule(vec2 p, vec2 center, float width, float weight) {
+  return disk(roundedBox(p-center,vec2(width*.5,weight),weight*.89));
+}
+float paperCode(vec2 p) {
+  float down = rule(paperAngle(p+vec2(.019,.010),-.68),vec2(0.,0.),.028,.002);
+  float up = rule(paperAngle(p+vec2(.019,-.010),.68),vec2(0.,0.),.028,.002);
+  float left = max(up,down);
+  down = rule(paperAngle(p-vec2(.019,.010),-.68),vec2(0.,0.),.028,.002);
+  up = rule(paperAngle(p-vec2(.019,-.010),.68),vec2(0.,0.),.028,.002);
+  return max(left,max(up,down));
 }
 void main() {
   vec2 uv = gl_FragCoord.xy / size;
@@ -137,14 +160,54 @@ void main() {
     float dots = length(fract((p+vec2(.017,.019))*32.)-.5);
     c += vec3(.13,.23,.17)*(1.-smoothstep(.08,.15,dots));
   } else {
-    c = mix(vec3(.13,.05,.16),vec3(.34,.10,.23),light);
-    vec2 s = p - vec2(0.,.09);
-    float stripe = step(.28,fract(s.y*29.));
-    c += vec3(.9,.32,.26)*disk(length(s)-.23)*mix(stripe,1.,smoothstep(-.08,.14,s.y));
-    float depth = max(.015, -.055-p.y);
-    vec2 grid = vec2(p.x/depth, .49/depth+time*.42);
-    float line = min(abs(fract(grid.x+.5)-.5),abs(fract(grid.y+.5)-.5));
-    c += vec3(.67,.17,.57)*(1.-smoothstep(.025,.095,line))*smoothstep(.003,.12,depth);
+    // One authored document, two projections: a browser page and Markdown.
+    vec3 halo = vec3(.29,.22,.42)*exp(-3.4*length(p-vec2(-.07,.065)));
+    c = vec3(.073,.060,.102)+halo;
+    float seam = .42*sin(time*.7);
+    vec2 web = paperAngle(p-vec2(-.118,.044+seam*.015),-.14-seam*.055);
+    vec2 md = paperAngle(p-vec2(.139,-.032-seam*.008),.13+seam*.048);
+    vec2 webSize = vec2(.193,.208);
+    vec2 mdSize = vec2(.156,.192);
+    c = paper(c,web,webSize,vec3(.32,.285,.43),.99);
+    float webMask = disk(roundedBox(web,webSize-vec2(.013),.019));
+    float toolbar = rule(web,vec2(0.,.149),.337,.002);
+    c = mix(c,vec3(.67,.61,.79),toolbar*webMask*.45);
+    float pips = max(disk(length(web-vec2(-.148,.174))-.006),
+      max(disk(length(web-vec2(-.129,.174))-.006),disk(length(web-vec2(-.110,.174))-.006)));
+    c = mix(c,vec3(.91,.83,.96),pips*.71);
+    float rail = disk(roundedBox(web-vec2(-.120,-.016),vec2(.054,.145),.009));
+    c = mix(c,vec3(.23,.205,.33),rail*.84);
+    float panel = disk(roundedBox(web-vec2(.067,-.016),vec2(.102,.145),.011));
+    c = mix(c,vec3(.54,.47,.68),panel*.52);
+    float w0 = rule(web,vec2(.019,.080),.087,.012);
+    float w1 = rule(web,vec2(.044,.033),.14,.0045);
+    float w2 = rule(web,vec2(.023,.011),.094,.0045);
+    float w3 = rule(web,vec2(-.125,.091),.067,.004);
+    float w4 = rule(web,vec2(-.130,.062),.055,.003);
+    c = mix(c,vec3(.93,.87,1.),max(w0,max(w1,max(w2,max(w3,w4))))*.88);
+    float preview = disk(roundedBox(web-vec2(.050,-.072),vec2(.072,.041),.010));
+    c = mix(c,vec3(.29,.24,.42),preview*.86);
+    c = mix(c,vec3(.89,.74,1.),paperCode(web-vec2(.050,-.072))*.94);
+
+    c = paper(c,md,mdSize,vec3(.19,.156,.29),.99);
+    float header = rule(md,vec2(-.045,.119),.132,.007);
+    float mdBadge = disk(roundedBox(md-vec2(.089,.119),vec2(.034,.023),.009));
+    c = mix(c,vec3(.37,.29,.55),mdBadge);
+    c = mix(c,vec3(.87,.76,1.),paperCode(md-vec2(.089,.119)));
+    float divider = rule(md,vec2(0.,.078),.239,.0015);
+    c = mix(c,vec3(.50,.42,.69),divider*.54);
+    float h = rule(md,vec2(-.042,.044),.144,.008);
+    c = mix(c,vec3(.94,.84,1.),max(header,h)*.91);
+    float m1 = rule(md,vec2(-.037,.010),.158,.004);
+    float m2 = rule(md,vec2(-.048,-.010),.137,.004);
+    float m3 = rule(md,vec2(-.027,-.043),.177,.004);
+    float m4 = rule(md,vec2(-.052,-.062),.126,.004);
+    c = mix(c,vec3(.71,.63,.92),max(max(m1,m2),max(m3,m4))*.72);
+    float codeBlock = disk(roundedBox(md-vec2(-.011,-.118),vec2(.103,.033),.009));
+    c = mix(c,vec3(.32,.255,.49),codeBlock*.91);
+    float lineA = rule(md,vec2(-.050,-.110),.083,.003);
+    float lineB = rule(md,vec2(-.054,-.126),.074,.003);
+    c = mix(c,vec3(.73,.66,.95),max(lineA,lineB)*.76);
   }
   gl_FragColor = vec4(clamp(c + grain,0.,1.),1.);
 }
