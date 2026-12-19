@@ -17,6 +17,12 @@ describe('Islands landing and catalogue dimensions', () => {
     expect(home).toContain(stock.slice(0, stock.indexOf('<div class="landing-art')));
     expect(home).toContain('resource-showcase');
     expect(home.match(/<canvas /g)).toHaveLength(4);
+    // Playable tiles reserve a sibling control slot; their details links never wrap the controls.
+    expect(home.match(/class="showcase-interaction-slot"/g)).toHaveLength(2);
+    expect(home).toContain('aria-label="View Clickwheel details"');
+    expect(home).toContain('aria-label="View audio/ui details"');
+    expect(home).toContain('<a class="showcase-tile" href="/resources/perpetual"');
+    expect(home).toContain('<a class="showcase-tile" href="/resources/vice-city-ui"');
     for (const id of ['clickwheel', 'perpetual', 'audio-ui', 'vice-city-ui']) {
       expect(home).toContain(`href="/resources/${id}"`);
     }
