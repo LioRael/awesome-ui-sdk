@@ -2,7 +2,6 @@
 id: ui-sdk-ideas
 title: ui-sdk ideas
 website: https://uisdk.kapish.dev/
-order: 80
 category: showcases
 description: Document-to-form and chat examples using UI SDK's agent bridge,
   change history, and confirmation hooks. Scripted demo mode makes real bridge

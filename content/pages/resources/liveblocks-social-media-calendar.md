@@ -2,7 +2,6 @@
 id: liveblocks-social-media-calendar
 title: Liveblocks Social Media Calendar
 website: https://liveblocks.io/examples/social-media-calendar/nextjs-social-media-calendar
-order: 57
 category: showcases
 description: Collaborative Next.js content calendar with UI SDK React menus and
   Liveblocks-powered shared editing.

@@ -2,7 +2,6 @@
 id: manotes
 title: Manotes
 website: https://manotes.dev/
-order: 58
 category: showcases
 description: Local-first notes app with end-to-end encrypted sync. Its Solid web
   client uses UI SDK for dialogs, command menus, and other controls.

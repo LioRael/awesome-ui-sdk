@@ -3,7 +3,21 @@ import { join } from 'node:path';
 import { parse } from 'yaml';
 import { categories, frameworks, type Resource } from './resources.ts';
 
-export type CatalogueEntry = Resource & { id: string; order: number };
+export type CatalogueEntry = Resource & { id: string };
+const categoryOrder = ['official', ...categories.map(({ id }) => id).filter((id) => id !== 'official')];
+const officialOrder = ['ui-sdk', 'sink', 'add-dark-mode', 'build-a-component', 'built-for-agents', 'ui-sdk-skill', 'llm-documentation-index'];
+const titles = new Intl.Collator('en', { sensitivity: 'base', numeric: true });
+const officialRank = (id: string) => {
+  const i = officialOrder.indexOf(id);
+  return i < 0 ? officialOrder.length : i;
+};
+function compareEntries(a: CatalogueEntry, b: CatalogueEntry) {
+  return categoryOrder.indexOf(a.category) - categoryOrder.indexOf(b.category)
+    || (a.category === 'official' ? officialRank(a.id) - officialRank(b.id) : 0)
+    || titles.compare(a.name, b.name)
+    || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+}
+
 const idPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const label = (value: unknown): value is string =>
   typeof value === 'string' && value.length > 0 && !/[\r\n\[\]]/.test(value);
@@ -23,24 +37,23 @@ export function readCatalogue(directory = join(process.cwd(), 'content/pages/res
     const frontmatter = /^---\r?\n([\s\S]+?)\r?\n---(?:\r?\n|$)/.exec(raw);
     if (!frontmatter) throw new Error(`Missing frontmatter: ${file}`);
     const fields = parse(frontmatter[1]);
-    const { id, title: name, description, website: url, category, frameworks: runtimes, links, order } = fields ?? {};
+    const { id, title: name, description, website: url, category, frameworks: runtimes, links } = fields ?? {};
     if (typeof id !== 'string' || !idPattern.test(id) || file !== `${id}.md` ||
         !label(name) || typeof description !== 'string' || !description.trim() || /[\r\n]/.test(description) ||
         !secureUrl(url) || !categories.some((item) => item.id === category) ||
         !Array.isArray(runtimes) || new Set(runtimes).size !== runtimes.length ||
         !runtimes.every((value) => frameworks.some((item) => item.id === value)) ||
-        !Array.isArray(links) || !links.every((link) => link && label(link.label) && secureUrl(link.url)) ||
-        !Number.isSafeInteger(order) || order < 0) {
+        !Array.isArray(links) || !links.every((link) => link && label(link.label) && secureUrl(link.url))) {
       throw new Error(`Invalid catalogue metadata: ${file}`);
     }
-    return { id, name, description, url, category, frameworks: runtimes, links, order } as CatalogueEntry;
+    return { id, name, description, url, category, frameworks: runtimes, links } as CatalogueEntry;
   });
-  for (const key of ['id', 'url', 'order'] as const) {
+  for (const key of ['id', 'url'] as const) {
     if (new Set(entries.map((entry) => entry[key])).size !== entries.length) {
       throw new Error(`Duplicate catalogue ${key}`);
     }
   }
-  return entries.sort((a, b) => a.order - b.order);
+  return entries.sort(compareEntries);
 }
 
 export function generateReadme(readme: string, entries: CatalogueEntry[]) {

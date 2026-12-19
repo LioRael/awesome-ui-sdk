@@ -2,7 +2,6 @@
 id: acme-board
 title: Acme Board
 website: https://ui-sdk-ember-board.vercel.app/
-order: 45
 category: showcases
 description: Ember issue board with a custom UI SDK kanban primitive for moving
   cards and undo, plus an agent-operated issue editor built with ember-ui-sdk.

@@ -2,7 +2,6 @@
 id: ngx-ui-sdk
 title: ngx-ui-sdk
 website: https://efuturetoday.github.io/ui-sdk-angular/
-order: 41
 category: adapters
 description: Unofficial, experimental Angular adapter exposing UI SDK core
   primitives as directives on application markup, with optional themes.

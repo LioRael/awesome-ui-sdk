@@ -2,7 +2,6 @@
 id: vitehub-kit
 title: ViteHub Kit
 website: https://github.com/vite-hub/vitehub/tree/main/packages/kit
-order: 38
 category: libraries
 description: Additional headless Vue parts, a Nuxt module, and CSS styles for UI SDK.
 frameworks:

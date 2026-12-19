@@ -2,7 +2,6 @@
 id: felt
 title: Felt
 website: https://cailmdaley.github.io/felt/
-order: 52
 category: showcases
 description: Workspace for organizing agent sessions. UI SDK core and Web Components power
   the popups and composite controls in its Shuttle interface.

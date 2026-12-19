@@ -2,7 +2,6 @@
 id: d20-adventures
 title: D20 Adventures
 website: https://d20adventures.com/
-order: 49
 category: showcases
 description: Fantasy tabletop RPG with an AI game master. The shared React UI
   wraps UI SDK Select, and playing requires signing in.

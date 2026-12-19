@@ -2,7 +2,6 @@
 id: gelatin-ui
 title: Gelatin UI
 website: https://gelatinui.com/components
-order: 15
 category: libraries
 description: React components distributed through a shadcn registry. Button,
   Checkbox and Dialog wrap UI SDK React primitives.

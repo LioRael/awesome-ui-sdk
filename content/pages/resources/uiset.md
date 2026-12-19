@@ -2,7 +2,6 @@
 id: uiset
 title: UISet
 website: https://uiset.dev/
-order: 36
 category: libraries
 description: Styled React components, themes, kits, and page templates built on
   UI SDK, installable through a shadcn registry. Its `@uiset/web` package styles

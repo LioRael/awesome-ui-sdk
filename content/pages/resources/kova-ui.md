@@ -2,7 +2,6 @@
 id: kova-ui
 title: Kova UI
 website: https://ui.amashona.com/
-order: 20
 category: libraries
 description: React design system with Tailwind CSS design tokens and UI
   SDK-backed controls such as Select, Checkbox, and Tooltip.

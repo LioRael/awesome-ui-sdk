@@ -2,7 +2,6 @@
 id: docs-sdk-solid-site
 title: Docs SDK (Solid site)
 website: https://github.com/LioRael/docs-sdk
-order: 50
 category: showcases
 description: Documentation toolkit whose Solid site uses UI SDK for search
   dialogs, navigation sections, and controls in interactive component previews.

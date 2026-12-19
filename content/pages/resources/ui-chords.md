@@ -2,7 +2,6 @@
 id: ui-chords
 title: ui-chords
 website: https://www.ui-chords.dev/
-order: 77
 category: showcases
 description: Browser chord instrument with a custom UI SDK joystick primitive
   and React transport controls for loop recording and playback.

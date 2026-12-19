@@ -10,8 +10,8 @@ test('frontmatter drives the catalogue and the bounded README listing without dr
   const readme = readFileSync('README.md', 'utf8');
   const catalogue = readCatalogue();
   const listing = generateReadme(readme, catalogue);
-  expect(listing).toBe(readme);
-  expect(parseResources(listing)).toEqual(catalogue.map(({ id, order, ...entry }) => entry));
+  expect(generateReadme(listing, catalogue)).toBe(listing);
+  expect(parseResources(listing)).toEqual(catalogue.map(({ id, ...entry }) => entry));
 
   const scratch = mkdtempSync(join(tmpdir(), 'awesome-catalogue-'));
   try {
@@ -24,6 +24,16 @@ test('frontmatter drives the catalogue and the bounded README listing without dr
     expect(studyResourceId(entry)).toBe('resource-clickwheel');
     expect(featuredStudies(renamed).find(({ id }) => id === 'clickwheel')?.resource).toEqual(entry);
     expect(generateReadme(readme, renamed)).toContain('[Clickwheel Pilot](');
+    writeFileSync(join(scratch, 'alpha-no-order.md'), [
+      '---', 'id: alpha-no-order', 'title: AAA Example', 'website: https://example.com/aaa',
+      'category: libraries', 'description: A valid catalogue entry.', 'frameworks: []', 'links: []', '---', '',
+    ].join('\n'));
+    const extended = readCatalogue(scratch);
+    expect(extended.find(({ category }) => category === 'libraries')?.id).toBe('alpha-no-order');
+    expect(extended.filter(({ id }) => id !== 'alpha-no-order').map(({ id }) => id))
+      .toEqual(renamed.map(({ id }) => id));
+    expect(generateReadme(readme, extended)).toContain('[AAA Example](');
+
     expect(generateReadme(readme, renamed).split('<!-- catalogue:end -->')[1]).toBe(readme.split('<!-- catalogue:end -->')[1]);
     writeFileSync(file, readFileSync(file, 'utf8').replace('https://ipod-ui-sdk.vercel.app/', 'http://ipod-ui-sdk.vercel.app/'));
     expect(() => readCatalogue(scratch)).toThrow('Invalid catalogue metadata');

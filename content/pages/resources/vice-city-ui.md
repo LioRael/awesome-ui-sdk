@@ -2,7 +2,6 @@
 id: vice-city-ui
 title: Vice City UI
 website: https://vice-city-ui.vercel.app/
-order: 37
 category: libraries
 description: GTA VI-inspired React design system with interactive demos of game
   menus, a HUD, and everyday controls. Dialogs and sliders wrap UI SDK React

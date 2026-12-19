@@ -2,7 +2,6 @@
 id: macbetter
 title: macbetter
 website: https://github.com/kyleledbetter/macbetter
-order: 23
 category: libraries
 description: Apple-inspired React components wrapping UI SDK controls, with
   macOS, iPadOS, and iOS presentation modes and CSS theme tokens.

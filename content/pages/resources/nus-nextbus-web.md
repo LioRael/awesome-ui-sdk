@@ -2,7 +2,6 @@
 id: nus-nextbus-web
 title: NUS NextBus Web
 website: https://bus.hewliyang.com/
-order: 59
 category: showcases
 description: Campus shuttle tracker using UI SDK Svelte for stop search and view
   switching. The maintainer is winding down the project.

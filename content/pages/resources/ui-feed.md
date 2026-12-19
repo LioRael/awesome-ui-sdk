@@ -2,7 +2,6 @@
 id: ui-feed
 title: ui-feed
 website: https://ui-feed.dev/
-order: 78
 category: showcases
 description: Scrollable feed of interactive UI SDK React component demos with
   visual variants, copyable prompts, and links to the corresponding component

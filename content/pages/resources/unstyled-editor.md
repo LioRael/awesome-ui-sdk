@@ -2,7 +2,6 @@
 id: unstyled-editor
 title: unstyled-editor
 website: https://unstyled-editor.vercel.app/
-order: 81
 category: showcases
 description: Lexical rich text editor with UI SDK React toolbars, menus,
   pickers, and dialogs. UI SDK handles the surrounding controls; Lexical handles

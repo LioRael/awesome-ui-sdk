@@ -2,7 +2,6 @@
 id: autosubs
 title: AutoSubs
 website: https://github.com/tmoroney/auto-subs
-order: 46
 category: showcases
 description: Local-first desktop subtitle editor whose React interface uses UI SDK
   controls such as Select. UI SDK does not perform transcription.

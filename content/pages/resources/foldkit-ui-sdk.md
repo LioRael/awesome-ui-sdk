@@ -2,7 +2,6 @@
 id: foldkit-ui-sdk
 title: foldkit-ui-sdk
 website: https://github.com/roninlp/foldkit-ui-sdk
-order: 40
 category: adapters
 description: Unofficial Foldkit bindings generated from the UI SDK Web
   Components manifest, with typed properties and events for tags such as Button
