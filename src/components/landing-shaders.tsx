@@ -139,16 +139,16 @@ void main() {
     // Brushed chassis, inset fader rails and peak-style level ladders.
     float bloom = exp(-3.7*length((uv-vec2(.53,.78))*vec2(1.,.83)));
     c = mix(vec3(.036,.049,.043),vec3(.19,.29,.22),bloom);
-    vec2 chassis = p - vec2(0.,-.016);
-    float rim = roundedBox(chassis,vec2(.386,.343),.043);
-    float rimShadow = roundedBox(chassis+vec2(-.008,.019),vec2(.392,.346),.043);
+    vec2 chassis = p - vec2(0.,-.026);
+    float rim = roundedBox(chassis,vec2(.386,.328),.064);
+    float rimShadow = roundedBox(chassis+vec2(-.008,.019),vec2(.392,.331),.064);
     c *= 1.-.56*exp(-max(0.,rimShadow)*42.);
     float brush = .017*cos(p.y*1800.) + .009*cos(p.y*3430.);
     float panelLight = smoothstep(-.35,.32,chassis.y);
     vec3 plate = mix(vec3(.047,.069,.057),vec3(.15,.21,.163),panelLight)+brush*.35;
     c = mix(c,plate,disk(rim));
     c = mix(c,mix(vec3(.16,.23,.178),vec3(.49,.61,.49),panelLight),ink(rim,.0016)*.88);
-    c = mix(c,vec3(.023,.035,.029),ink(roundedBox(chassis,vec2(.374,.329),.033),.0013)*.72);
+    c = mix(c,vec3(.023,.035,.029),ink(roundedBox(chassis,vec2(.374,.314),.053),.0013)*.72);
     float col = clamp(floor((p.x+.315)/.105), 0., 5.);
     float x = p.x+.2625-col*.105;
     float level = 0.;

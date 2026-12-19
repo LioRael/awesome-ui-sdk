@@ -188,13 +188,14 @@ main[data-docs-islands-landing] .landing-composition .landing-link-primary {
   font-size: clamp(11px, 4.7cqi, 19px);
   font-weight: 620;
   line-height: 1.05;
+  white-space: nowrap;
 }
 .doc-source { --doc-y: .186; --doc-x: 0; --doc-height: .16; }
 .doc-web { --doc-y: -.139; --doc-x: -.192; --doc-height: .184; }
 .doc-markdown { --doc-y: -.139; --doc-x: .192; --doc-height: .184; }
 .doc-source strong, .doc-markdown strong {
   font-family: var(--docs-typography-mono, ui-monospace, monospace);
-  font-size: clamp(8px, 4.65cqi, 15px);
+  font-size: clamp(7px, 4.1cqi, 15px);
   font-weight: 560;
 }
 .showcase-tile:not(:has(canvas[data-rendered])) .doc-node {
