@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { turn, watchHands } from '../lib/showcase-motion';
 import { initialLevels, ShowcaseFaders, ShowcaseWheel } from './showcase-controls';
 
 const motifs = ['wheel', 'watch', 'audio', 'city'] as const;
@@ -14,12 +15,18 @@ void main() { gl_Position = vec4(p,0.,1.); }
 const fragment = `
 precision mediump float;
 uniform vec2 size;
-uniform float kind, time, rotation, track;
+uniform float kind, time, rotation;
+uniform vec3 hands;
 uniform float levels[6];
 #define PI 3.14159265
 float ink(float d, float w) { return 1. - smoothstep(w, w + .006, abs(d)); }
 float disk(float d) { return 1. - smoothstep(0., .006, d); }
 float box(vec2 p, vec2 b) { vec2 q = abs(p) - b; return length(max(q, 0.)) + min(max(q.x,q.y),0.); }
+float hand(vec2 p, float angle, float reach, float tail, float width) {
+  vec2 axis = vec2(sin(angle),cos(angle));
+  vec2 local = vec2(dot(p,axis),dot(p,vec2(-axis.y,axis.x)));
+  return disk(box(local-vec2((reach-tail)*.5,0.),vec2((reach+tail)*.5,width)));
+}
 void main() {
   vec2 uv = gl_FragCoord.xy / size;
   vec2 p = (uv-vec2(.5,.58)) * size / min(size.x,size.y);
@@ -30,23 +37,39 @@ void main() {
   if (kind < .5) {
     c = mix(vec3(.045,.068,.13),vec3(.24,.32,.54),light*light);
     float dial = disk(r-.285);
-    c = mix(c, mix(vec3(.14,.19,.32),vec3(.66,.74,.89),.46+.33*sin(a+rotation+track*.29)), dial);
+    c = mix(c, mix(vec3(.14,.19,.32),vec3(.66,.74,.89),.46+.33*sin(a+rotation)), dial);
     c = mix(c, vec3(.085,.119,.215), disk(r-.185));
     c += vec3(.62,.74,.99)*(ink(r-.279,.004)+.5*ink(r-.186,.003));
     c += vec3(.49,.57,.77)*step(.968,cos((a+rotation)*36.))*smoothstep(.21,.22,r)*(1.-smoothstep(.243,.25,r));
     float sweep = step(.88, cos(a+rotation+1.57)) * ink(r-.269,.009);
     c += vec3(.52,.65,.88)*sweep;
   } else if (kind < 1.5) {
-    c = mix(vec3(.08,.095,.092),vec3(.29,.24,.18),light);
-    float bezel = disk(r-.3);
-    c = mix(c, mix(vec3(.24,.17,.11),vec3(.88,.74,.49),.52+.36*sin(a*2.+.9)), bezel);
-    c = mix(c, vec3(.085,.111,.107), disk(r-.28));
-    c += vec3(.88,.72,.43)*step(.94,cos(a*60.))*smoothstep(.233,.24,r)*(1.-smoothstep(.266,.268,r));
-    float ang = .74+time*.18, cs=cos(ang), sn=sin(ang);
-    vec2 q = mat2(cs,sn,-sn,cs)*p;
-    c = mix(c,vec3(.96,.85,.62),disk(box(q-vec2(0.,.07),vec2(.005,.08))));
-    c = mix(c,vec3(.84,.72,.5),disk(box(p-vec2(.063,.026),vec2(.075,.006))));
-    c += vec3(.74,.58,.33)*disk(r-.012);
+    c = mix(vec3(.07,.076,.073),vec3(.26,.23,.17),light);
+    // Crown, lugs, stepped bezel and dial all reference the same dial centre.
+    float crownStem = disk(box(p-vec2(.304,0.),vec2(.024,.012)));
+    float crown = disk(box(p-vec2(.329,0.),vec2(.021,.025)));
+    float flutes = smoothstep(.26,.72,cos(p.y*900.));
+    c = mix(c,vec3(.33,.25,.15),crownStem);
+    c = mix(c,mix(vec3(.31,.24,.15),vec3(.72,.59,.36),flutes*.55+.25),crown);
+    float lugs = disk(box(vec2(abs(p.x)-.105,abs(p.y)-.264),vec2(.035,.045)));
+    c = mix(c,vec3(.37,.29,.18),lugs*.72);
+    vec3 brass = mix(vec3(.31,.23,.13),vec3(.87,.73,.48),.51+.31*sin(a*2.+.92));
+    c = mix(c,brass,disk(r-.293));
+    c += vec3(.33,.26,.17)*ink(r-.285,.0015);
+    c = mix(c,vec3(.085,.093,.087),disk(r-.273));
+    c = mix(c,mix(vec3(.061,.086,.078),vec3(.124,.151,.131),max(0.,1.-r*2.8)),disk(r-.266));
+    c += vec3(.28,.24,.15)*ink(r-.260,.001);
+    float minute = smoothstep(.84,.96,cos(a*60.)) * smoothstep(.237,.240,r) * (1.-smoothstep(.249,.251,r));
+    float hour = smoothstep(.94,.984,cos(a*12.)) * smoothstep(.216,.220,r) * (1.-smoothstep(.247,.250,r));
+    float cardinal = smoothstep(.997,.999,cos(a*4.)) * smoothstep(.218,.222,r) * (1.-smoothstep(.247,.250,r));
+    c = mix(c,vec3(.62,.52,.34),minute*.72);
+    c = mix(c,vec3(.91,.82,.59),max(hour,cardinal));
+    // Each hand uses an angle from 12 o'clock and the same origin as the marks.
+    c = mix(c,vec3(.84,.73,.53),hand(p,hands.x,.147,.018,.011));
+    c = mix(c,vec3(.96,.88,.69),hand(p,hands.y,.209,.024,.006));
+    c = mix(c,vec3(.85,.41,.27),hand(p,hands.z,.224,.063,.0018));
+    c = mix(c,vec3(.48,.36,.22),disk(r-.014));
+    c = mix(c,vec3(.94,.80,.54),disk(r-.008));
   } else if (kind < 2.5) {
     c = mix(vec3(.025,.075,.063),vec3(.13,.31,.24),light);
     float col = clamp(floor((p.x+.32)/.105), 0., 5.);
@@ -85,16 +108,17 @@ function shader(gl: WebGLRenderingContext, type: number, source: string) {
   return null;
 }
 
-type Scene = { track: number; rotation: number; levels: Float32Array };
-type InteractiveScene = { kind: number; slot: Element; scene: Scene; refresh: () => void };
+type Scene = { rotation: number; levels: Float32Array };
+type InteractiveScene = { kind: number; slot: Element; scene: Scene; refresh: () => void; rotate: (angle: number, settle: boolean) => void; grab: () => number };
+
 
 function mount(canvas: HTMLCanvasElement, kind: number, motion: MediaQueryList, scene: Scene) {
   const gl = canvas.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'low-power' });
-  if (!gl) return { refresh: () => {}, dispose: () => {} };
+  if (!gl) return { refresh: () => {}, rotate: (angle: number) => { scene.rotation = angle; }, grab: () => scene.rotation, dispose: () => {} };
   const vs = shader(gl, gl.VERTEX_SHADER, vertex);
   const fs = shader(gl, gl.FRAGMENT_SHADER, fragment);
   const program = gl.createProgram();
-  if (!vs || !fs || !program) return { refresh: () => {}, dispose: () => {} };
+  if (!vs || !fs || !program) return { refresh: () => {}, rotate: (angle: number) => { scene.rotation = angle; }, grab: () => scene.rotation, dispose: () => {} };
   gl.attachShader(program, vs);
   gl.attachShader(program, fs);
   gl.linkProgram(program);
@@ -102,7 +126,7 @@ function mount(canvas: HTMLCanvasElement, kind: number, motion: MediaQueryList, 
   gl.deleteShader(fs);
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
     gl.deleteProgram(program);
-    return { refresh: () => {}, dispose: () => {} };
+    return { refresh: () => {}, rotate: (angle: number) => { scene.rotation = angle; }, grab: () => scene.rotation, dispose: () => {} };
   }
 
   const buffer = gl.createBuffer();
@@ -115,10 +139,11 @@ function mount(canvas: HTMLCanvasElement, kind: number, motion: MediaQueryList, 
   const size = gl.getUniformLocation(program, 'size');
   const time = gl.getUniformLocation(program, 'time');
   const rotation = gl.getUniformLocation(program, 'rotation');
-  const track = gl.getUniformLocation(program, 'track');
+  const hands = gl.getUniformLocation(program, 'hands');
   const levels = gl.getUniformLocation(program, 'levels[0]');
   gl.uniform1f(gl.getUniformLocation(program, 'kind'), kind);
 
+  let snapFrame = 0;
   let frame = 0, elapsed = 0, last: number | undefined;
   let hovered = false, focused = false;
   const tile = canvas.parentElement!;
@@ -133,8 +158,8 @@ function mount(canvas: HTMLCanvasElement, kind: number, motion: MediaQueryList, 
     gl!.viewport(0, 0, width, height);
     gl!.uniform2f(size, width, height);
     gl!.uniform1f(time, elapsed);
-    gl!.uniform1f(rotation, scene.rotation);
-    gl!.uniform1f(track, scene.track);
+    gl!.uniform1f(rotation, scene.rotation % turn);
+    if (kind === 1) gl!.uniform3f(hands, ...watchHands(elapsed));
     gl!.uniform1fv(levels, scene.levels);
     gl!.drawArrays(gl!.TRIANGLES, 0, 3);
     if (!gl!.isContextLost()) canvas.dataset.rendered = '';
@@ -163,19 +188,37 @@ function mount(canvas: HTMLCanvasElement, kind: number, motion: MediaQueryList, 
   resize.observe(canvas);
   tile.addEventListener('pointerenter', enter);
   tile.addEventListener('pointerleave', leave);
-  tile.addEventListener('focus', focus);
-  tile.addEventListener('blur', blur);
+  tile.addEventListener('focusin', focus);
+  tile.addEventListener('focusout', blur);
   canvas.addEventListener('webglcontextlost', lost);
   document.addEventListener('visibilitychange', sync);
   motion.addEventListener('change', sync);
   draw();
-  return { refresh: draw, dispose: () => {
+  function rotate(angle: number, settle: boolean) {
+    cancelAnimationFrame(snapFrame);
+    const start = scene.rotation;
+    if (!settle || motion.matches || Math.abs(angle-start) < .001) {
+      scene.rotation = angle;
+      draw();
+      return;
+    }
+    const begun = performance.now();
+    function snap(now: number) {
+      const delta = Math.min(1, (now-begun)/135);
+      scene.rotation = start + (angle-start) * (1 - (1-delta)**3);
+      draw();
+      if (delta < 1) snapFrame = requestAnimationFrame(snap);
+    }
+    snapFrame = requestAnimationFrame(snap);
+  }
+  return { refresh: draw, rotate, grab: () => { cancelAnimationFrame(snapFrame); return scene.rotation; }, dispose: () => {
     cancelAnimationFrame(frame);
+    cancelAnimationFrame(snapFrame);
     resize.disconnect();
     tile.removeEventListener('pointerenter', enter);
     tile.removeEventListener('pointerleave', leave);
-    tile.removeEventListener('focus', focus);
-    tile.removeEventListener('blur', blur);
+    tile.removeEventListener('focusin', focus);
+    tile.removeEventListener('focusout', blur);
     canvas.removeEventListener('webglcontextlost', lost);
     document.removeEventListener('visibilitychange', sync);
     motion.removeEventListener('change', sync);
@@ -193,21 +236,17 @@ export function LandingShaders() {
     const cleanups = Array.from(document.querySelectorAll<HTMLCanvasElement>('.resource-showcase canvas'), (canvas) => {
       const tile = canvas.parentElement!;
       const kind = motifs.findIndex((value) => value === tile.dataset.motif);
-      const scene = { track: 0, rotation: 0, levels: new Float32Array(initialLevels.map((level) => level / 100)) };
-      const { dispose, refresh } = mount(canvas, kind, motion, scene);
+      const scene = { rotation: 0, levels: new Float32Array(initialLevels.map((level) => level / 100)) };
+      const { dispose, refresh, rotate, grab } = mount(canvas, kind, motion, scene);
       const slot = tile.querySelector('.showcase-interaction-slot');
-      if (slot) scenes.push({ kind, slot, scene, refresh });
+      if (slot) scenes.push({ kind, slot, scene, refresh, rotate, grab });
       return dispose;
     });
     setInteractive(scenes);
     return () => cleanups.forEach((dispose) => dispose());
   }, []);
-  return interactive.map(({ kind, slot, scene, refresh }) => createPortal(kind === 0
-    ? <ShowcaseWheel onChange={(track, rotation) => {
-      scene.track = track;
-      scene.rotation = rotation;
-      refresh();
-    }} />
+  return interactive.map(({ kind, slot, scene, refresh, rotate, grab }) => createPortal(kind === 0
+    ? <ShowcaseWheel onChange={rotate} onGrab={grab} />
     : <ShowcaseFaders onChange={(channel, value) => {
       scene.levels[channel] = value / 100;
       refresh();

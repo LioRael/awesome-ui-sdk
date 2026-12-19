@@ -17,11 +17,10 @@ export function resourceShowcase(hero: string, resources: readonly CatalogueEntr
     if (!entry) throw new Error(`Missing featured catalogue resource: ${id}`);
     const art = `<canvas aria-hidden="true"></canvas>`;
     const caption = `<span class="showcase-caption"><strong>${escape(entry.name)}</strong><small>${detail}</small></span>`;
-    const arrow = '<span class="showcase-arrow" aria-hidden="true">↗</span>';
-    if (motif === 'wheel' || motif === 'audio') {
-      return `<div class="showcase-tile showcase-interactive" data-motif="${motif}">${art}${caption}<a class="showcase-detail-link" aria-label="View ${escape(entry.name)} details" href="/resources/${id}">${arrow}</a><div class="showcase-interaction-slot"></div></div>`;
-    }
-    return `<a class="showcase-tile" href="/resources/${id}" data-motif="${motif}">${art}${caption}${arrow}</a>`;
+    const arrow = '<svg class="showcase-arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4.25 11.75 11.75 4.25m-6.1 0h6.1v6.1" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    const details = `<a class="showcase-detail-link" aria-label="View ${escape(entry.name)} details" href="/resources/${id}">${arrow}</a>`;
+    const interactive = motif === 'wheel' || motif === 'audio';
+    return `<div class="showcase-tile${interactive ? ' showcase-interactive' : ''}" data-motif="${motif}">${art}${caption}${details}${interactive ? '<div class="showcase-interaction-slot"></div>' : ''}</div>`;
   }).join('');
   return hero.replace(visual, `<div class="landing-art landing-island resource-showcase" aria-label="Featured resources">${tiles}</div>`);
 }

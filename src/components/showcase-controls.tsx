@@ -4,44 +4,58 @@ import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { bindDrag, dragThreshold } from '@ui-sdk/core';
 import { Slider, SliderControl, SliderThumb, SliderTrack } from '@ui-sdk/react/slider';
 
-const tracks = ['Night Drive', 'Soft Focus', 'After Hours', 'Blue Hour', 'Side B'];
-const stepAngle = Math.PI / 3;
+import { angleDelta, rotationForTrack, settleToTrack, trackAt, tracks, trackStep } from '../lib/showcase-motion';
 export const initialLevels = [55, 74, 67, 43, 29, 49];
 
-export function ShowcaseWheel({ onChange }: { onChange(index: number, rotation: number): void }) {
+export function ShowcaseWheel({ onChange, onGrab }: {
+  onChange(rotation: number, settling: boolean): void;
+  onGrab(): number;
+}) {
   const [track, setTrack] = useState(0);
   const angle = useRef(0);
+  const selected = useRef(0);
   const stop = useRef<(() => void) | undefined>(undefined);
   useEffect(() => () => stop.current?.(), []);
-  function select(index: number, rotation = index * stepAngle) {
-    setTrack(index);
+  function rotate(rotation: number, settling = false) {
+    const index = trackAt(rotation);
     angle.current = rotation;
-    onChange(index, rotation);
+    if (index !== selected.current) {
+      selected.current = index;
+      setTrack(index);
+    }
+    onChange(rotation, settling);
   }
   function drag(event: PointerEvent<HTMLDivElement>) {
     if (event.button !== 0 || !event.isPrimary) return;
     const el = event.currentTarget;
+    const { x, y, width, height } = el.getBoundingClientRect();
+    const centerX = x + width / 2;
+    const centerY = y + height / 2;
+    const bearing = (px: number, py: number) => Math.atan2(py - centerY, px - centerX);
+    const insideDeadZone = (px: number, py: number) => Math.hypot(px - centerX, py - centerY) < width * .15;
+    if (insideDeadZone(event.clientX, event.clientY)) return;
     el.focus({ preventScroll: true });
     stop.current?.();
-    const { x, y, width, height } = el.getBoundingClientRect();
-    const bearing = (px: number, py: number) => Math.atan2(py - y - height / 2, px - x - width / 2);
-    const initial = angle.current;
-    let previous = bearing(event.clientX, event.clientY);
+    const initial = onGrab();
+    rotate(initial);
+    let previous: number | undefined = bearing(event.clientX, event.clientY);
     let current = initial;
     stop.current = bindDrag(el, event.nativeEvent, {
       threshold: dragThreshold,
       cancelOnEscape: true,
       onMove({ x: px, y: py }) {
+        if (insideDeadZone(px, py)) {
+          previous = undefined;
+          return;
+        }
         const next = bearing(px, py);
-        const change = next - previous;
+        if (previous !== undefined) current += angleDelta(next, previous);
         previous = next;
-        current = Math.max(0, Math.min((tracks.length - 1) * stepAngle,
-          current + Math.atan2(Math.sin(change), Math.cos(change))));
-        select(Math.round(current / stepAngle), current);
+        rotate(current);
       },
       onEnd(_event, canceled) {
         stop.current = undefined;
-        if (canceled) select(track, initial);
+        rotate(canceled ? initial : settleToTrack(current), true);
       },
     });
   }
@@ -49,20 +63,21 @@ export function ShowcaseWheel({ onChange }: { onChange(index: number, rotation: 
     <div className="showcase-wheel-control" role="slider" tabIndex={0} aria-label="Clickwheel track"
       aria-valuemin={1} aria-valuemax={tracks.length} aria-valuenow={track + 1} aria-valuetext={tracks[track]}
       onPointerDown={drag} onKeyDown={(event) => {
-        let next = track;
+        const current = settleToTrack(angle.current);
+        let target: number;
         switch (event.key) {
-          case 'ArrowRight': case 'ArrowUp': next += 1; break;
-          case 'ArrowLeft': case 'ArrowDown': next -= 1; break;
-          case 'Home': next = 0; break;
-          case 'End': next = tracks.length - 1; break;
+          case 'ArrowRight': case 'ArrowUp': target = current + trackStep; break;
+          case 'ArrowLeft': case 'ArrowDown': target = current - trackStep; break;
+          case 'Home': target = rotationForTrack(0, current); break;
+          case 'End': target = rotationForTrack(tracks.length - 1, current); break;
           default: return;
         }
         event.preventDefault();
-        select(Math.max(0, Math.min(tracks.length - 1, next)));
+        rotate(target, true);
       }}>
       <span className="showcase-wheel-number" aria-hidden="true">{String(track + 1).padStart(2, '0')}</span>
     </div>
-    <span className="showcase-track-name" aria-hidden="true">{tracks[track]}</span>
+    <span className="showcase-track-name" aria-hidden="true" key={track}>{tracks[track]}</span>
   </>;
 }
 

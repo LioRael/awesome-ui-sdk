@@ -76,7 +76,6 @@ main[data-docs-islands-landing] .landing-composition .landing-link-primary {
 .showcase-caption { display: grid; gap: 0.12rem; line-height: 1.2; }
 .showcase-caption strong { font-size: clamp(0.94rem, 1.4vw, 1.4rem); font-weight: 590; }
 .showcase-caption small { font-size: clamp(0.68rem, 0.9vw, 0.9rem); color: #ffffffdc; }
-.showcase-arrow { position: absolute; inset: 0.75rem 0.85rem auto auto; font-size: 1.1rem; }
 .showcase-tile:focus-visible { outline-offset: -5px !important; }
 
 .showcase-interactive {
@@ -94,8 +93,18 @@ main[data-docs-islands-landing] .landing-composition .landing-link-primary {
   color: white;
   border-radius: 9px;
 }
-.showcase-detail-link .showcase-arrow { position: static; }
-.showcase-detail-link:is(:hover, :focus-visible) { background: #ffffff21; }
+[data-docs-islands-landing] .showcase-detail-link .showcase-arrow { inline-size: 16px; block-size: 16px; }
+.showcase-detail-link::before {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border-radius: 8px;
+  border: 1px solid #ffffff26;
+  background: #0a0b1480;
+  z-index: -1;
+}
+.showcase-detail-link:is(:hover, :focus-visible)::before { background: #20232c; }
+
 
 .showcase-wheel-control, .showcase-faders {
   position: absolute;
@@ -131,6 +140,13 @@ main[data-docs-islands-landing] .landing-composition .landing-link-primary {
   color: #e4ecff;
   font-size: clamp(10px, 4cqi, 13px);
   pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .showcase-track-name { animation: showcase-track-in 135ms ease-out; }
+  @keyframes showcase-track-in {
+    from { opacity: .48; translate: 0 2px; }
+    to { opacity: 1; translate: 0 0; }
+  }
 }
 .showcase-faders {
   display: grid;
