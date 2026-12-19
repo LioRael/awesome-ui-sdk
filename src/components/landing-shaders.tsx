@@ -156,6 +156,7 @@ void main() {
     // Anodized alloy rim, graphite finish and machined fader caps.
     float bloom=exp(-3.7*length((uv-vec2(.44,.78))*vec2(1.,.83)));
     c=mix(vec3(.038,.047,.052),vec3(.17,.22,.228),bloom);
+    p/= .93; // Share this scale with the HTML faders.
     vec2 chassis=p-vec2(0.,-.026);
     float rim=roundedBox(chassis,vec2(.386,.328),.064);
     float rimShadow=roundedBox(chassis+vec2(-.006,.021),vec2(.390,.331),.064);

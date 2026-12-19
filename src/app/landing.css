@@ -141,8 +141,8 @@ main[data-docs-islands-landing] .landing-composition .landing-link-primary {
 .showcase-faders {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  inline-size: calc(var(--showcase-unit) * .63);
-  block-size: calc(var(--showcase-unit) * .51);
+  inline-size: calc(var(--showcase-unit) * .5859);
+  block-size: calc(var(--showcase-unit) * .4743);
 }
 .showcase-fader { position: relative; min-inline-size: 0; border-radius: 4px; }
 .showcase-fader-control { position: absolute; inset: 0; touch-action: none; cursor: ns-resize; }
@@ -175,10 +175,11 @@ main[data-docs-islands-landing] .landing-composition .landing-link-primary {
   line-height: 1;
 }
 .doc-node small {
-  font-size: clamp(8px, 2.8cqi, 11px);
+  font-size: clamp(7px, 2.8cqi, 11px);
   font-weight: 650;
-  letter-spacing: .065em;
+  letter-spacing: .04em;
   text-transform: uppercase;
+  white-space: nowrap;
 }
 .doc-node strong {
   margin-block-end: calc(.013 * var(--showcase-unit));
