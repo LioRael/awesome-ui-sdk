@@ -87,6 +87,9 @@ main[data-docs-islands-landing] .landing-composition .landing-link-primary {
   text-wrap: balance;
 }
 @media (width <= 360px) {
+  [data-docs-islands-landing] .landing-composition .resource-showcase {
+    grid-auto-rows: minmax(218px, 1fr);
+  }
   .showcase-caption small { min-block-size: 2lh; }
 }
 .showcase-tile:focus-visible { outline-offset: -5px !important; }
@@ -300,4 +303,11 @@ main[data-docs-islands-landing] .landing-composition .landing-link-primary {
   [data-docs-islands-landing] .landing-art .showcase-flap-switch:not([hidden]) {
     inline-size: calc(.676 * var(--showcase-unit));
   }
+}
+
+@media (width <= 600px) {
+  .showcase-track-name { inset-block-start: 69%; }
+}
+@media (width <= 360px) {
+  .showcase-track-name { inset-block-start: 65.5%; }
 }
