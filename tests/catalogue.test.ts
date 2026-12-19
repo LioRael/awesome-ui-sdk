@@ -2,8 +2,7 @@ import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:f
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { expect, test } from 'vitest';
-import { generateReadme, readCatalogue } from '../src/lib/catalogue';
-import { featuredStudies, studyResourceId } from '../src/lib/featured';
+import { generateReadme, generateRegistryIndex, readCatalogue } from '../src/lib/catalogue';
 import { parseResources } from '../src/lib/resources';
 
 test('frontmatter drives the catalogue and the bounded README listing without dropping links', () => {
@@ -21,8 +20,7 @@ test('frontmatter drives the catalogue and the bounded README listing without dr
     const renamed = readCatalogue(scratch);
     const entry = renamed.find(({ id }) => id === 'clickwheel')!;
     expect(entry.name).toBe('Clickwheel Pilot');
-    expect(studyResourceId(entry)).toBe('resource-clickwheel');
-    expect(featuredStudies(renamed).find(({ id }) => id === 'clickwheel')?.resource).toEqual(entry);
+    expect(generateRegistryIndex(renamed)).toContain('[Clickwheel Pilot](/resources/clickwheel)');
     expect(generateReadme(readme, renamed)).toContain('[Clickwheel Pilot](');
     writeFileSync(join(scratch, 'alpha-no-order.md'), [
       '---', 'id: alpha-no-order', 'title: AAA Example', 'website: https://example.com/aaa',
@@ -40,4 +38,13 @@ test('frontmatter drives the catalogue and the bounded README listing without dr
   } finally {
     rmSync(scratch, { force: true, recursive: true });
   }
+});
+
+test('every curated project links to a native detail route exactly once', () => {
+  const resources = readCatalogue();
+  const index = generateRegistryIndex(resources);
+  expect(index).toContain(`Browse all ${resources.length} resources`);
+  for (const { id } of resources) expect(index.split(`](/resources/${id})`)).toHaveLength(2);
+  for (const { category } of resources) expect(index).toContain(`[#${category}]`);
+  expect(index).toContain('## Framework adapters');
 });

@@ -76,3 +76,31 @@ export function generateReadme(readme: string, entries: CatalogueEntry[]) {
   }
   return readme.slice(0, a + begin.length) + '\n\n' + sections.join('\n\n') + '\n\n' + readme.slice(b);
 }
+
+function markdownText(value: string) {
+  return value.replace(/&/g, '&amp;').replace(/[<>]/g, (char) => char === '<' ? '&lt;' : '&gt;')
+    .replace(/[\\`*_\[\]{}]/g, (char) => '\\' + char);
+}
+
+/** Publish the same one-file-per-resource catalogue as a native editorial index. */
+export function generateRegistryIndex(entries: CatalogueEntry[]) {
+  const sections = [...new Set(entries.map(({ category }) => category))].map((kind) => {
+    const group = categories.find(({ id }) => id === kind)!;
+    const rows = entries.filter(({ category }) => category === kind).map((entry) => {
+      const names = frameworks.filter(({ id }) => entry.frameworks.includes(id)).map(({ label }) => label);
+      const suffix = names.length ? ` · ${names.map(markdownText).join(' / ')}` : '';
+      return `- [${markdownText(entry.name)}](/resources/${entry.id})${suffix}. ${markdownText(entry.description)}`;
+    });
+    return `## ${group.heading} [#${group.id}]\n\n${rows.join('\n')}`;
+  });
+  return [
+    '---',
+    'title: Resource registry',
+    'description: Libraries, adapters, tools, documentation, and showcases built with UI SDK.',
+    '---',
+    '',
+    `Browse all ${entries.length} resources. Open a project to see its website, source links, and supported frameworks.`,
+    '',
+    ...sections.flatMap((section) => [section, '']),
+  ].join('\n');
+}

@@ -1,12 +1,9 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
-import '@fontsource-variable/geist';
 import '@docs-sdk-dev/next/styles.css';
 import { appearanceScript } from '@docs-sdk-dev/react/theme';
 import { themeTokenStyles } from '@docs-sdk-dev/core/theme/css';
 import { resolveTheme } from '@docs-sdk-dev/core/theme';
-import './globals.css';
-import { AgentBridge } from '../components/agent-bridge';
 import { siteDescription, siteTitle, siteUrl } from '../lib/site';
 
 export const metadata: Metadata = {
@@ -28,8 +25,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f5f2e8' },
-    { media: '(prefers-color-scheme: dark)', color: '#1d1e1c' },
+    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
+    { media: '(prefers-color-scheme: dark)', color: '#171717' },
   ],
 };
 
@@ -42,7 +39,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <script dangerouslySetInnerHTML={{ __html: migrateAppearance + appearanceScript }} />
         <style>{themeTokenStyles(resolveTheme())}</style>
       </head>
-      <body>{children}<AgentBridge /></body>
+      <body>{children}</body>
     </html>
   );
 }

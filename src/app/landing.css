@@ -1,0 +1,5 @@
+/* Let the stock landing composer use the full panel rather than the reading measure. */
+[data-docs-islands-shell] > .layout > main:has([data-docs-islands-landing]) {
+  --docs-layout-content-width: 100%;
+  padding: 0;
+}
