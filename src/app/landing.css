@@ -298,3 +298,10 @@ main[data-docs-islands-landing] .landing-composition .landing-link-primary {
     repeating-linear-gradient(0deg,#ba8f6a22 0 1px,transparent 1px 12px);
   transform: rotate(-23deg) skewX(15deg);
 }
+@media (width <= 600px) {
+  [data-motif="reader"] .showcase-reader {
+    /* Clear the 44px detail link without covering the card caption. */
+    inset-block-start: max(42%, calc(49px + .24 * var(--showcase-unit)));
+    block-size: calc(.48 * var(--showcase-unit));
+  }
+}
