@@ -48,7 +48,7 @@ main[data-docs-islands-landing] .landing-composition .landing-link-primary {
   display: flex;
   align-items: end;
   min-inline-size: 0;
-  --showcase-padding: clamp(12px, 1.55vw, 25px);
+  --showcase-padding: clamp(14px, 1.64vw, 24px);
   padding: var(--showcase-padding);
   overflow: hidden;
   border-radius: var(--landing-radius);
@@ -73,9 +73,22 @@ main[data-docs-islands-landing] .landing-composition .landing-link-primary {
   pointer-events: none;
 }
 [data-docs-islands-landing] .showcase-tile canvas[data-rendered] { visibility: visible; }
-.showcase-caption { display: grid; gap: 0.12rem; line-height: 1.2; }
+.showcase-caption {
+  display: grid;
+  gap: .2rem;
+  min-inline-size: 0;
+  line-height: 1.16;
+}
 .showcase-caption strong { font-size: clamp(0.94rem, 1.4vw, 1.4rem); font-weight: 590; }
-.showcase-caption small { font-size: clamp(0.68rem, 0.9vw, 0.9rem); color: #ffffffdc; }
+.showcase-caption small {
+  font-size: clamp(.68rem, .9vw, .9rem);
+  line-height: 1.32;
+  color: #ffffffdc;
+  text-wrap: balance;
+}
+@media (width <= 360px) {
+  .showcase-caption small { min-block-size: 2lh; }
+}
 .showcase-tile:focus-visible { outline-offset: -5px !important; }
 
 .showcase-interactive {
@@ -85,7 +98,9 @@ main[data-docs-islands-landing] .landing-composition .landing-link-primary {
 .showcase-detail-link {
   position: absolute;
   z-index: 2;
-  inset: 4px 4px auto auto;
+  /* 44px hit target, 16px glyph: align the glyph with the caption gutter. */
+  --arrow-inset: calc(var(--showcase-padding) - 14px);
+  inset: var(--arrow-inset) var(--arrow-inset) auto auto;
   display: grid;
   place-items: center;
   inline-size: 44px;
@@ -95,6 +110,7 @@ main[data-docs-islands-landing] .landing-composition .landing-link-primary {
 }
 [data-docs-islands-landing] .showcase-detail-link .showcase-arrow { inline-size: 16px; block-size: 16px; }
 .showcase-detail-link:hover .showcase-arrow { opacity: .75; }
+[data-docs-islands-landing] .showcase-detail-link:focus-visible { outline-offset: -4px; }
 
 .showcase-wheel-control, .showcase-model-control {
   position: absolute;
@@ -278,4 +294,10 @@ main[data-docs-islands-landing] .landing-composition .landing-link-primary {
 .showcase-tile:not(:has(canvas[data-rendered])) .showcase-model-control {
   background: #73675a;
   transform: rotate(-16deg) skewX(17deg) scale(.72);
+}
+
+@media (width <= 600px) {
+  [data-docs-islands-landing] .landing-art .showcase-flap-switch:not([hidden]) {
+    inline-size: calc(.676 * var(--showcase-unit));
+  }
 }
