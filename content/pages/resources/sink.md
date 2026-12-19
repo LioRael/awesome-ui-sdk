@@ -2,7 +2,7 @@
 id: sink
 title: Sink
 website: https://ui-sdk.dev/sink
-order: 2
+order: 1
 category: official
 description: Official gallery of interactive React examples, filterable by the
   UI SDK components, hooks, and core helpers they use.

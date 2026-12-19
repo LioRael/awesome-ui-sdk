@@ -2,7 +2,7 @@
 id: formula-2030
 title: Formula 2030
 website: https://formula2030.alexandrejoly.me/
-order: 14
+order: 13
 category: libraries
 description: React components styled after a concept car's control panel,
   wrapping UI SDK React primitives such as Slider, Switch, Tabs, and Toggle,
