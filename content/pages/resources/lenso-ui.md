@@ -2,7 +2,6 @@
 id: lenso-ui
 title: Lenso UI
 website: https://ui.lenso.dev/
-order: 21
 category: libraries
 description: React components with StyleX styling and glass materials, using UI
   SDK for focus, keyboard navigation, selection, and overlays. The repository

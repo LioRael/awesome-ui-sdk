@@ -2,7 +2,6 @@
 id: resume-matcher
 title: Resume Matcher
 website: https://resumematcher.fyi/
-order: 73
 category: showcases
 description: Self-hosted resume builder with UI SDK React wrappers for interface controls
   including resizable panels, action menus, and tooltips.

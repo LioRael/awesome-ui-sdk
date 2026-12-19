@@ -2,7 +2,6 @@
 id: ouuo-plonko
 title: ouuo plonko
 website: https://ouuo.dev/plonko/
-order: 62
 category: showcases
 description: Browser piano with free play and timing challenges. UI SDK powers
   the React settings and transport controls, plus custom song browser and

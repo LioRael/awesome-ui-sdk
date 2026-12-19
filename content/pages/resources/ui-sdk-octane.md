@@ -2,7 +2,6 @@
 id: ui-sdk-octane
 title: ui-sdk-octane
 website: https://github.com/erickarnis/ui-sdk-octane
-order: 42
 category: adapters
 description: Unofficial, experimental Octane adapter that ports the UI SDK React
   component API onto UI SDK core. Supports Vite and Astro and requires building

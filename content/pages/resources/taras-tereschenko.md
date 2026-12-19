@@ -2,7 +2,6 @@
 id: taras-tereschenko
 title: Taras Tereschenko
 website: https://taras.page/
-order: 75
 category: showcases
 description: Personal website with interactive cards and UI SDK React controls.
   Source unavailable.

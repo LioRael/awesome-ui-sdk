@@ -2,7 +2,6 @@
 id: ouuo-pocket-arcade
 title: ouuo Pocket Arcade
 website: https://ouuo.dev/pocket-arcade/
-order: 63
 category: showcases
 description: Playable handheld arcade with three games. UI SDK React RadioGroup
   handles cartridge selection, with Dialog and Slider for volume and brightness

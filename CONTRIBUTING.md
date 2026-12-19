@@ -20,7 +20,6 @@ id: example-project
 title: Example project
 website: https://project.example/
 category: libraries
-order: 100
 description: What it provides and how it uses UI SDK.
 frameworks: [react, web-components]
 links:
@@ -29,11 +28,11 @@ links:
 ---
 ```
 
-Use an unused integer for `order` and adjust neighboring positions if needed. The Registry recognizes `react`, `vue`, `svelte`, `solid`, `web-components`, `angular`, `ember`, and `octane`. A React resource can run in Next.js or Vite and still uses the `react` label.
+Do not add an `order` field. Community entries sort by title within each category. The Registry recognizes `react`, `vue`, `svelte`, `solid`, `web-components`, `angular`, `ember`, and `octane`. A React resource can run in Next.js or Vite and still uses the `react` label.
 
-Run `bun run catalogue:generate` to refresh the README listing. Do not edit the marked listing by hand; the rest of the README is still handwritten.
+Include only your resource file in the PR. CI checks the generated listing without writing to contributor branches. After merge, the main-branch workflow refreshes the generated README section. To preview locally, run `bun run catalogue:generate`. The rest of the README is handwritten.
 
-Keep entries alphabetical within community categories. Avoid star counts, version numbers, promotional claims, tracking links, and duplicate entries across categories.
+Avoid star counts, version numbers, promotional claims, tracking links, and duplicate entries across categories.
 
 ## What qualifies
 

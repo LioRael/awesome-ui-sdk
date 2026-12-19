@@ -2,7 +2,6 @@
 id: frost-ui
 title: Frost UI
 website: https://ui.modimihir.com/
-order: 14
 category: libraries
 description: React components for chat, forms, navigation, and data display,
   with interactive demos and source examples. The author reports using UI SDK.

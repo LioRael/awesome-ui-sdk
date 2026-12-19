@@ -2,7 +2,6 @@
 id: liquid-glass-ui
 title: Liquid Glass UI
 website: https://liquidglass.onemorethink.dev/
-order: 22
 category: libraries
 description: React glass component registry with WebGL2 materials and UI SDK behaviors for
   controls such as Select.

@@ -2,7 +2,6 @@
 id: sdrmm
 title: SDRmm
 website: https://sdrmm.com/
-order: 74
 category: showcases
 description: Software-defined radio workbench with a node-based patch editor and
   a rack of pinned controls. Its React front end uses UI SDK for selectors,

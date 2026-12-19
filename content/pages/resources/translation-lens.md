@@ -2,7 +2,6 @@
 id: translation-lens
 title: Translation Lens
 website: https://translation-lens-six.vercel.app/
-order: 76
 category: showcases
 description: Translation magnifier with UI SDK React settings controls and an
   agent bridge. Rendering uses WebGL and HTML-in-Canvas where supported, with a

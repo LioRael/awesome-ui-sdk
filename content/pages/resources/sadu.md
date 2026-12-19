@@ -2,7 +2,6 @@
 id: sadu
 title: Sadu
 website: https://sadu-ui.pages.dev/
-order: 29
 category: libraries
 description: React components built on UI SDK with Al Sadu weaving-inspired
   styles, English and Arabic labels, and right-to-left layouts, distributed

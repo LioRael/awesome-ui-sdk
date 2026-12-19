@@ -2,7 +2,6 @@
 id: dreamy-ui
 title: Dreamy UI
 website: https://dreamy-ui.com/docs/guide/introduction
-order: 10
 category: libraries
 description: React component registry styled with Panda CSS, with controls such
   as Popover using UI SDK React primitives.

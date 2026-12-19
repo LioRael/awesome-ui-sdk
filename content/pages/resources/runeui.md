@@ -2,7 +2,6 @@
 id: runeui
 title: runeui
 website: https://github.com/Martin-Business-Consultants/runeui
-order: 28
 category: libraries
 description: Rails component partials and styles wrapping vendored UI SDK Web
   Components, loaded through importmap with Turbo integration and no JavaScript

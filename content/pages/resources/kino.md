@@ -2,7 +2,6 @@
 id: kino
 title: Kino
 website: https://kinoui.com/docs
-order: 19
 category: libraries
 description: Animated React and Tailwind CSS components distributed through a
   shadcn registry. Its Dialog and Alert Dialog wrap UI SDK React primitives.

@@ -2,7 +2,6 @@
 id: nostalgia-ui
 title: nostalgia-ui
 website: https://github.com/giorgioliapakis/nostalgia-ui
-order: 24
 category: libraries
 description: Mac OS 9-inspired React and Tailwind components, with UI SDK-backed
   dialogs, menus, and other controls in its component registry source.

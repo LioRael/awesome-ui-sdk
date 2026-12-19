@@ -2,7 +2,6 @@
 id: audio-ui
 title: audio/ui
 website: https://www.audio-ui.dev/
-order: 8
 category: libraries
 description: Audio controls with custom UI SDK primitives for knobs, faders,
   pads, and other audio interfaces, with React, Vue, Svelte, and Web Components

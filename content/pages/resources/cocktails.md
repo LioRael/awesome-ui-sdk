@@ -2,7 +2,6 @@
 id: cocktails
 title: Cocktails
 website: https://sboudrias.github.io/cocktails/
-order: 48
 category: showcases
 description: Cocktail recipe app that uses UI SDK React for its list drawer and
   toast notifications.

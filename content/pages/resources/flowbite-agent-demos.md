@@ -2,7 +2,6 @@
 id: flowbite-agent-demos
 title: Flowbite (agent demos)
 website: https://flowbite.com/docs/forms/input-field/
-order: 54
 category: showcases
 description: Flowbite documentation demos that use the UI SDK Web agent bridge to operate
   form controls. This entry covers the demos, not the entire component library.

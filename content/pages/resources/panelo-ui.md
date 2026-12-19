@@ -2,7 +2,6 @@
 id: panelo-ui
 title: Panelo UI
 website: https://www.paneloui.com/components
-order: 26
 category: libraries
 description: React dashboard components, charts, and page templates distributed
   through a shadcn registry. Its UI SDK controls include Dialog and Select. The

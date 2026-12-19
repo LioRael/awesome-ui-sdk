@@ -2,7 +2,6 @@
 id: remult-admin
 title: Remult Admin
 website: https://github.com/remult/remult/tree/395a230e507551d03746ed88ebcd5632f67fa67b/projects/remult-admin
-order: 72
 category: showcases
 description: Admin console for browsing and editing Remult entities. Its Svelte interface
   uses UI SDK controls such as the record editor dialog.
