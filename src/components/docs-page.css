@@ -1,0 +1,31 @@
+/* Backport the Islands outline-action fixes until Docs SDK ships them. */
+@scope (html[data-docs-preset="default"] [data-docs-islands-shell]) {
+  :is(.layout .outline, .islands-compact-outline)
+    .outline-actions button[data-docs-copy-page]:not([hidden]) {
+    min-block-size: 32px;
+    padding: 6px 9px;
+    border-radius: var(--islands-control-radius);
+    line-height: 17px;
+
+    &:is(:hover, :focus-visible) {
+      color: var(--fg);
+      background: var(--islands-outline-hover, var(--islands-hover));
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--docs-color-focus, Highlight);
+      outline-offset: -2px;
+    }
+  }
+
+  .layout .outline .outline-actions button[data-docs-copy-page]:not([hidden]) {
+    padding-inline-start: 7px;
+  }
+
+  .outline-page-actions a[target="_blank"] > svg {
+    order: 1;
+    margin-inline-start: auto;
+    inline-size: 14px;
+    block-size: 14px;
+  }
+}

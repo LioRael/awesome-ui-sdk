@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { SearchDialog, ThemeSwitcher } from '@docs-sdk-dev/react/client';
 import { pageActionsTheme } from '@docs-sdk-dev/react/page-actions';
 import '@docs-sdk-dev/react/page-actions.css';
+import './docs-page.css';
 import { DocsPage, type PresentedPage } from '@docs-sdk-dev/react/server';
 
 const readerActions = pageActionsTheme({
@@ -18,10 +19,10 @@ export function DocsSitePage({ page }: { page: PresentedPage }) {
       siteTitle="Awesome UI SDK"
       link={(props) => <Link {...props} />}
       search={<SearchDialog endpoint="/api/search" />}
-      footer={
-        <footer className="site-footer" data-slot="docs-footer">
-          <div className="appearance footer-appearance"><ThemeSwitcher /></div>
-        </footer>
+      footerAppearance={
+        <div className="appearance footer-appearance" data-docs-react-appearance="">
+          <ThemeSwitcher />
+        </div>
       }
     />
   );
