@@ -3,6 +3,17 @@
   --docs-landing-title-size: clamp(34px, 12.5cqw, 144px);
   --docs-shape-panel-radius: 14px;
   --docs-landing-art-height: 340px;
+
+  /* Keep the stock Mark composition; give this catalogue its own palette. */
+  --docs-landing-surface: light-dark(#eff2f9, #191e2b);
+  --docs-landing-accent: light-dark(#2647ad, #aebfff);
+  --docs-landing-text: light-dark(#4a5776, #bdc7e3);
+  --docs-landing-back: #a9baf2;
+  --docs-landing-middle: #687fca;
+  --docs-landing-tile: radial-gradient(105% 69% at 75% 0%, #a7baf699, transparent 80%),
+    linear-gradient(150deg, #526dc5 2%, #293e99 48%, #202960 82%);
+  --docs-landing-action: light-dark(#304cb2, #97acff);
+  --docs-landing-on-action: light-dark(#fff, #101d43);
 }
 
 [data-docs-islands-landing] .landing-composition .resource-showcase {
