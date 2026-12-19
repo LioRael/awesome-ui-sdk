@@ -187,6 +187,11 @@ main[data-docs-islands-landing] .landing-composition .landing-link-primary {
   font: 640 clamp(7px, 2.6cqi, 10px)/1 ui-monospace,monospace;
   letter-spacing:.075em;
 }
+.showcase-flap-plate {
+  box-sizing: border-box;
+  padding-inline: clamp(5px, 2.2cqi, 9px);
+  padding-block-start: clamp(2px, .75cqi, 3px);
+}
 .showcase-flap-strip { letter-spacing:.04em; color:#d4dadc; }
 .showcase-flap-strip code { font: inherit; color:inherit; }
 .showcase-flap-strip i {
