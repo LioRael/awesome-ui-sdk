@@ -1,5 +1,6 @@
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { ThemeSwitcher } from '@docs-sdk-dev/react/client';
 import { createAgent } from '@ui-sdk/react/agent';
 import { expect, test } from 'vitest';
 import { ResourceDirectory } from '../src/components/resource-directory';
@@ -77,23 +78,23 @@ test('the framework picker combines with category and search and restores shared
   expect(framework.textContent).toBe('All frameworks');
 });
 
-test('theme changes are visible and persist, and the search shortcut focuses the search field', async () => {
+test('the Islands appearance control persists and the search shortcut still reaches the directory', async () => {
   const user = userEvent.setup();
-  render(<ResourceDirectory resources={resources} />);
-  await user.click(screen.getByRole('button', { name: 'Toggle color theme' }));
-  expect(document.documentElement.dataset.theme).toBe('dark');
-  expect(localStorage.getItem('awesome-ui-sdk-theme')).toBe('dark');
-  await user.click(screen.getByRole('button', { name: 'Toggle color theme' }));
-  expect(document.documentElement.dataset.theme).toBe('light');
+  render(<><ThemeSwitcher /><ResourceDirectory resources={resources} /></>);
+  await user.click(screen.getByRole('button', { name: 'Dark' }));
+  expect(document.documentElement.dataset.docsTheme).toBe('dark');
+  expect(localStorage.getItem('docs-sdk:appearance')).toBe('dark');
+  await user.click(screen.getByRole('button', { name: 'Light' }));
+  expect(document.documentElement.dataset.docsTheme).toBe('light');
   await user.keyboard('/');
   expect(document.activeElement).toBe(screen.getByRole('searchbox'));
 });
 
-test('the agent can find named controls and search, filter, change the theme, and reset', async () => {
+test('the agent can find named controls and search, filter, and reset', async () => {
   render(<ResourceDirectory resources={resources} />);
   const snapshot = agent.snapshot().filter((entry) => !entry.offPage && entry.component !== 'more');
   for (const entry of snapshot) expect(entry.label).toBeTruthy();
-  expect(snapshot.map((entry) => entry.label)).toEqual(expect.arrayContaining(['Search resources', 'Resource category', 'Framework', 'Toggle color theme']));
+  expect(snapshot.map((entry) => entry.label)).toEqual(expect.arrayContaining(['Search resources', 'Resource category', 'Framework']));
 
   let result;
   await act(async () => {
@@ -108,10 +109,9 @@ test('the agent can find named controls and search, filter, change the theme, an
   const tools = category.items!.find((item) => item.label.startsWith('Tools '))!;
   expect(tools).toBeTruthy();
   await act(async () => {
-    result = await agent.act({ steps: [{ ref: 'Resource category', action: 'setValue', args: [tools.value] }, { ref: 'Toggle color theme', action: 'press' }] });
+    result = await agent.act({ steps: [{ ref: 'Resource category', action: 'setValue', args: [tools.value] }] });
   });
   expect(result).toMatchObject({ ok: true });
-  expect(document.documentElement.dataset.theme).toBe('dark');
   expect(screen.getByText('No matching resources.')).toBeTruthy();
   await waitFor(() => expect(agent.snapshot().some((entry) => entry.label === 'Reset filters')).toBe(true));
   await act(async () => {

@@ -9,7 +9,6 @@ import { Select, SelectContent, SelectLabel, SelectTrigger, SelectValue } from '
 import { useShortcut } from '@ui-sdk/react/shortcuts';
 import { categories, filterResources, frameworkFilters, type Category, type FrameworkFilter, type Resource } from '../lib/resources';
 import { ResourceList } from './resource-list';
-import { ThemeButton } from './theme-button';
 import { featuredStudies, studyResourceId } from '../lib/featured';
 import { InkText } from './atlas/ink-text';
 import { InkDetail } from './atlas/ink-detail';
@@ -183,22 +182,9 @@ export function ResourceDirectory({ resources }: { resources: Resource[] }) {
   }
 
   return (
-    <div ref={shell}>
+    <div ref={shell} className="awesome-catalogue">
       <a className="skip" href="#directory">Skip to registry</a>
-      <header className="site-header">
-        <div className="wrap header-inner">
-          <a className="wordmark" href="./" aria-label="Awesome UI SDK home">awesome <span>/</span> ui sdk</a>
-          <nav className="nav" aria-label="Main navigation">
-            <a href="#directory"><InkText>Registry</InkText></a>
-            <a className="ui-sdk-link" href="https://ui-sdk.dev/"><InkText>UI SDK</InkText></a>
-            <a href={repository}><InkText>GitHub</InkText></a>
-            <a className="submit" href={`${repository}/blob/main/CONTRIBUTING.md`}><InkText>Submit a resource</InkText></a>
-            <ThemeButton />
-          </nav>
-        </div>
-      </header>
-
-      <main className="wrap sheet">
+      <div className="wrap sheet">
         <section className="cover" aria-labelledby="title">
           <div className="intro">
             <h1 className="ink-headline" id="title">
@@ -279,7 +265,7 @@ export function ResourceDirectory({ resources }: { resources: Resource[] }) {
             </div>
           </div>
         </section>
-      </main>
+      </div>
 
       <footer className="wrap site-footer">
         <InkDetail kind="top-rule" />

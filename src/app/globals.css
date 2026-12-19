@@ -5,16 +5,14 @@
   --lead:#706657;
   --rule:#655b4859;
   --grain:#51463613;
-  color-scheme:light;
-  background:var(--paper);
   --blue:#2346b3;
   --mono:ui-monospace,SFMono-Regular,Consolas,monospace;
   --display:"Arial Black",Arial,Helvetica,sans-serif;
 }
 * { box-sizing:border-box }
-body { margin:0; overflow-x:clip; color:var(--ink); font:16px/1.5 Arial,Helvetica,sans-serif; background:radial-gradient(var(--grain) .45px,transparent .58px) 0 0/5px 5px,var(--paper) }
-a { color:inherit; text-decoration:none }
-a:hover { text-decoration:underline; text-underline-offset:4px }
+.awesome-catalogue { color:var(--ink); font:16px/1.5 Arial,Helvetica,sans-serif }
+:where(.awesome-catalogue) a { color:inherit; text-decoration:none }
+:where(.awesome-catalogue) a:hover { text-decoration:underline; text-underline-offset:4px }
 button,input { font:inherit; color:inherit }
 button { cursor:pointer }
 a:focus-visible,button:focus-visible,input:focus-visible,[tabindex]:focus-visible { outline:2px solid var(--blue); outline-offset:4px }
@@ -22,11 +20,6 @@ a:focus-visible,button:focus-visible,input:focus-visible,[tabindex]:focus-visibl
 .wrap { width:min(1370px,calc(100% - 96px)); margin-inline:auto }
 .skip { position:fixed; z-index:25; top:8px; left:8px; background:var(--paper); padding:8px; transform:translateY(-200%) }
 .skip:focus { transform:none }
-.header-inner { min-height:64px; display:flex; align-items:center; justify-content:space-between; gap:16px; border-bottom:1px solid var(--rule) }
-.wordmark { font-weight:800; font-size:18px; letter-spacing:-.055em; white-space:nowrap }
-.wordmark span { color:var(--blue) }
-.nav { display:flex; align-items:center; gap:24px; font:13px var(--mono) }
-.nav .submit { color:var(--blue) }
 
 /* The cover and catalogue use the same margin. */
 .sheet { --margin-width:clamp(220px,31vw,419px); --gutter:clamp(36px,4.6vw,68px); position:relative }
@@ -117,7 +110,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,[tabindex]:focus-visibl
 .site-footer { display:flex; justify-content:space-between; align-items:baseline; gap:12px; position:relative; padding:17px 0 26px; color:var(--quiet); font:13px/1.4 var(--mono) }
 .site-footer nav { display:flex; flex-wrap:wrap; gap:7px 20px; color:var(--blue) }
 /* The moving pigment and the cream lettering share a single measured front. */
-.ink-headline,.nav a,.annotation a,.resource h4 a,.resource .links a,.site-footer a,.filter-label {
+.ink-headline,.annotation a,.resource h4 a,.resource .links a,.site-footer a,.filter-label {
   position:relative;
   display:inline-block;
   isolation:isolate;
@@ -153,9 +146,6 @@ a:focus-visible,button:focus-visible,input:focus-visible,[tabindex]:focus-visibl
 }
 @media(max-width:690px) {
   .wrap { width:calc(100% - 36px) }
-  .header-inner { min-height:54px }
-  .nav { gap:13px }
-  .nav .submit { display:none }
   .sheet::before { display:none }
   .cover,.directory { grid-template-columns:1fr; gap:14px }
   .cover { padding:22px 0 17px }
@@ -176,10 +166,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,[tabindex]:focus-visibl
 }
 @media(prefers-reduced-motion:reduce) { .ink-study,.knob-pointer { transition:none } }
 
-.theme-button { border:0; background:transparent; display:grid; place-items:center; width:31px; height:31px; padding:0 }
-:root:not([data-theme='dark']) [data-theme-icon='dark'],
-:root[data-theme='dark'] [data-theme-icon='light'] { display:none }
-:root[data-theme='dark'] {
+:root[data-docs-theme='dark'] {
   --paper:#1d1e1c;
   --ink:#f1eee3;
   --quiet:#c1bbac;
@@ -189,18 +176,56 @@ a:focus-visible,button:focus-visible,input:focus-visible,[tabindex]:focus-visibl
   --blue:#a7bfff;
   color-scheme:dark;
 }
-:root[data-theme='dark'] .ink-study { mix-blend-mode:normal; filter:brightness(.81) sepia(.13) }
-:root[data-theme='dark'] .wash-field { filter:invert(1); opacity:.36 }
-:root[data-theme='dark'] .ink-detail { filter:invert(1); opacity:.72 }
-:root[data-theme='dark'] .resource[data-located] { background:radial-gradient(ellipse 108% 69% at 12% 49%,#a0a8a329,#a0a8a310 57%,transparent 76%) }
+:root[data-docs-theme='dark'] .ink-study { mix-blend-mode:normal; filter:brightness(.81) sepia(.13) }
+:root[data-docs-theme='dark'] .wash-field { filter:invert(1); opacity:.36 }
+:root[data-docs-theme='dark'] .ink-detail { filter:invert(1); opacity:.72 }
+:root[data-docs-theme='dark'] .resource[data-located] { background:radial-gradient(ellipse 108% 69% at 12% 49%,#a0a8a329,#a0a8a310 57%,transparent 76%) }
+@media (prefers-color-scheme: dark) {
+:root:not([data-docs-theme]) {
+  --paper:#1d1e1c;
+  --ink:#f1eee3;
+  --quiet:#c1bbac;
+  --lead:#a6a293;
+  --rule:#aaa18d65;
+  --grain:#e7dfc219;
+  --blue:#a7bfff;
+  color-scheme:dark;
+}
+:root:not([data-docs-theme]) .ink-study { mix-blend-mode:normal; filter:brightness(.81) sepia(.13) }
+:root:not([data-docs-theme]) .wash-field { filter:invert(1); opacity:.36 }
+:root:not([data-docs-theme]) .ink-detail { filter:invert(1); opacity:.72 }
+:root:not([data-docs-theme]) .resource[data-located] { background:radial-gradient(ellipse 108% 69% at 12% 49%,#a0a8a329,#a0a8a310 57%,transparent 76%) }
+}
 .empty-state { margin:20px 0 36px }
 .empty-state h3 { margin:0 0 6px }
 .empty-state p { margin:0 0 12px; color:var(--quiet) }
 .empty-state button { border:1px solid var(--rule); background:transparent; padding:6px 10px }
-@media(max-width:690px) { .nav .ui-sdk-link { display:none } }
 
 @media(max-width:400px) {
-  .wordmark { font-size:15px }
-  .nav { gap:9px }
-  .header-inner { gap:11px }
+}
+
+
+/* Unlike prose pages, the catalogue needs the full width of its native Islands panel. */
+[data-docs-islands-shell] > .layout > main[data-awesome-catalogue] {
+  --docs-layout-content-width: 100%;
+  padding: 0;
+  background: radial-gradient(var(--grain) .45px, transparent .58px) 0 0 / 5px 5px, var(--paper);
+}
+.awesome-header-links { display:flex; align-items:center; gap:clamp(9px, 2vw, 20px); min-width:0; white-space:nowrap }
+.awesome-header-links a { color:var(--docs-color-foreground); font-size:13px; text-decoration:none }
+.awesome-header-links a:hover { text-decoration:underline; text-underline-offset:4px }
+/* UI SDK controls in the atlas already have their own paint. */
+[data-awesome-catalogue] :is(.toy, button.toy-name, .framework-trigger, .clear-search, .filters button) { box-shadow:none }
+.awesome-registry-short { display:none }
+@media(min-width:761px) {
+  [data-awesome-catalogue] .cover { padding-block-start:clamp(38px,4vw,56px) }
+}
+@media(max-width:760px) {
+  [data-awesome-catalogue] .cover .ink-stage { margin-block-start:18px }
+  [data-docs-islands-shell] .bar:has(.awesome-header-links) { padding-inline:12px; gap:8px }
+  [data-docs-islands-shell] .bar:has(.awesome-header-links) > .brand { min-width:0; font-size:clamp(14px,4vw,18px) }
+  [data-docs-islands-shell] .bar .ui-header-actions > nav.awesome-header-links { display:flex; gap:8px }
+  .awesome-header-links .awesome-header-secondary,.awesome-registry-wide { display:none }
+  .awesome-registry-short { display:inline }
+  [data-docs-islands-shell] .awesome-header-links a { font-size:12px }
 }

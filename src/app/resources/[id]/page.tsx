@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 import { DocumentContent } from '@docs-sdk-dev/react/server';
 import { InkDetail } from '../../../components/atlas/ink-detail';
-import { ThemeButton } from '../../../components/theme-button';
+import { RegistryShell } from '../../../components/registry-shell';
 import { categories, frameworks } from '../../../lib/resources';
 import styles from './entry.module.css';
 import { pilotIds } from '../../../lib/pilot';
@@ -30,17 +30,8 @@ export default async function ResourcePage({ params }: Props) {
   const projectHost = new URL(entry.url).hostname.replace(/^www\./, '');
   const categoryIcon = entry.category === 'showcases' ? 'play' : 'shelf';
   return (
-    <>
-      <header className="site-header">
-        <div className="wrap header-inner">
-          <a href="/" className="wordmark" aria-label="Awesome UI SDK home">awesome <span>/</span> ui sdk</a>
-          <nav className="nav" aria-label="Main navigation">
-            <a href={`/#resource-${id}`} className={styles.link}>Back to registry</a>
-            <ThemeButton />
-          </nav>
-        </div>
-      </header>
-      <main id="main" className={`wrap ${styles.entry}`}>
+    <RegistryShell page={page} backHref={`/#resource-${id}`}>
+      <div className={`awesome-catalogue wrap ${styles.entry}`}>
         <article>
           <header className={styles.heading}>
             <p className={`chapter-heading ${styles.category}`}><InkDetail kind={categoryIcon} />{category.heading}</p>
@@ -71,13 +62,13 @@ export default async function ResourcePage({ params }: Props) {
             </aside>
           </div>
         </article>
-      </main>
+      </div>
       <footer className="wrap site-footer">
         <InkDetail kind="rule" />
         <span>Awesome UI SDK · Independent community registry</span>
         <nav aria-label="Registry links"><a href={`/#resource-${id}`}>Registry</a></nav>
       </footer>
-    </>
+    </RegistryShell>
   );
 }
 

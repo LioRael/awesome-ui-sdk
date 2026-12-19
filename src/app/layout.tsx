@@ -1,6 +1,10 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import '@fontsource-variable/geist';
+import '@docs-sdk-dev/next/styles.css';
+import { appearanceScript } from '@docs-sdk-dev/react/theme';
+import { themeTokenStyles } from '@docs-sdk-dev/core/theme/css';
+import { resolveTheme } from '@docs-sdk-dev/core/theme';
 import './globals.css';
 import { AgentBridge } from '../components/agent-bridge';
 import { siteDescription, siteTitle, siteUrl } from '../lib/site';
@@ -29,12 +33,15 @@ export const viewport: Viewport = {
   ],
 };
 
-const themeScript = `let savedTheme;try{savedTheme=localStorage.getItem('awesome-ui-sdk-theme')}catch{}document.documentElement.dataset.theme=savedTheme==='dark'||(!savedTheme&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';`;
+const migrateAppearance = `try{const storage=localStorage,previous=storage.getItem('awesome-ui-sdk-theme');if(!storage.getItem('docs-sdk:appearance')&&(previous==='dark'||previous==='light'))storage.setItem('docs-sdk:appearance',previous)}catch{}`;
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <head><script dangerouslySetInnerHTML={{ __html: themeScript }} /></head>
+    <html lang="en" data-docs-preset="default" data-docs-renderer="react" data-docs-theme-scope="" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: migrateAppearance + appearanceScript }} />
+        <style>{themeTokenStyles(resolveTheme())}</style>
+      </head>
       <body>{children}<AgentBridge /></body>
     </html>
   );

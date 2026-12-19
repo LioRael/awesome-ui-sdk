@@ -261,7 +261,7 @@ export function mountBrush(root) {
     if (target) start(target);
   });
   listen(root,'focusout',event => {
-    if (active?.target === brushTarget(event.target) && active.target !== hovered) reset();
+    if (active && active.target === brushTarget(event.target) && active.target !== hovered) reset();
   });
   listen(root,'pointerdown',reset);
   listen(root,'atlas:mark',event => start(event.detail));
