@@ -3,8 +3,8 @@ import type { CatalogueEntry } from './catalogue';
 const studies = [
   { id: 'clickwheel', motif: 'wheel', detail: 'Drag the wheel · browse tracks' },
   { id: 'perpetual', motif: 'watch', detail: 'Timepiece and crown' },
-  { id: 'docs-sdk-solid-site', motif: 'reader', title: 'Docs SDK', detail: 'Switch framework · peel to Markdown' },
-  { id: 'wadsmith', motif: 'map', detail: 'Drag from blueprint to 3D' },
+  { id: 'docs-sdk-solid-site', motif: 'reader', title: 'Docs SDK', detail: 'Flip between React and Solid' },
+  { id: 'wadsmith', motif: 'map', detail: 'Turn the architectural model' },
 ] as const;
 
 const escape = (value: string) => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');

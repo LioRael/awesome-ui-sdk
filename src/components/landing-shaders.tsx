@@ -49,10 +49,26 @@ vec3 polishedHand(vec3 base, vec2 p, float angle, float reach, float tail, float
   return mix(base,gold(bevel),silhouette);
 }
 vec3 reader(vec2 p) {
-  float glow=exp(-3.2*length((p-vec2(0.,.28))*vec2(.86,1.35)));
-  vec3 c=mix(vec3(.056,.069,.091),vec3(.19,.235,.32),glow);
-  float halo=exp(-max(0.,roundedBox(p+vec2(0.,.016),vec2(.355,.272),.032))*18.);
-  return c+vec3(.020,.028,.047)*halo;
+  float bloom=exp(-3.15*length((p-vec2(-.11,.15))*vec2(.86,1.15)));
+  vec3 c=mix(vec3(.047,.054,.061),vec3(.225,.252,.269),bloom);
+  vec2 q=p-vec2(0.,.007);
+  float outer=roundedBox(q,vec2(.408,.215),.030);
+  float foot=roundedBox(q+vec2(-.012,.025),vec2(.410,.214),.03);
+  c*=1.-.66*exp(-max(0.,foot)*29.);
+  c=mix(c,vec3(.255,.272,.283),disk(foot));
+  float grain=.023*cos(q.y*1900.)+.011*cos(q.y*3470.);
+  float key=.28+.52*smoothstep(-.235,.253,q.y-q.x*.29);
+  float sweep=exp(-squared((q.y+q.x*.39-.172)/.041));
+  vec3 metal=mix(vec3(.24,.266,.282),vec3(.69,.726,.752),key)+grain+vec3(.18,.20,.22)*sweep;
+  c=mix(c,metal,disk(outer));
+  float cavity=roundedBox(q,vec2(.375,.187),.016);
+  c=mix(c,mix(vec3(.083,.088,.088),vec3(.15,.157,.157),sweep*.52),disk(cavity));
+  c=mix(c,vec3(.79,.82,.83),ink(outer,.0014)*(.32+.47*sweep));
+  c=mix(c,vec3(.63,.66,.67),ink(cavity,.0007)*.46);
+  vec2 screw=vec2(abs(q.x)-.388,abs(q.y)-.192);
+  float bolt=length(screw);
+  c=mix(c,mix(vec3(.18,.192,.20),vec3(.76,.79,.81),smoothstep(-.006,.007,screw.y)),disk(bolt-.007));
+  return c;
 }
 vec2 rotateMap(vec2 p,float a) {
   return vec2(cos(a)*p.x-sin(a)*p.y,sin(a)*p.x+cos(a)*p.y);
@@ -71,62 +87,58 @@ void slab(vec3 ro,vec3 rd,vec3 center,vec3 halfSize,float material,inout float b
   normal=normalize(normal+bevel*.43);
   best=hit; shade=material;
 }
-float line2(vec2 p,vec2 start,vec2 end) {
-  vec2 d=end-start;
-  return length(p-start-d*clamp(dot(p-start,d)/dot(d,d),0.,1.));
+void structure(vec3 ro,vec3 rd,inout float hit,inout vec3 n,inout float mat) {
+  slab(ro,rd,vec3(0.,0.,-.119),vec3(.304,.257,.020),1.,hit,n,mat);
+  slab(ro,rd,vec3(-.007,.001,-.081),vec3(.292,.245,.021),2.,hit,n,mat);
+  // One dramatic vertical cutout, flanked by long intersecting planes.
+  slab(ro,rd,vec3(-.174,.078,.028),vec3(.052,.022,.088),3.,hit,n,mat);
+  slab(ro,rd,vec3(.058,.078,.028),vec3(.046,.022,.088),3.,hit,n,mat);
+  slab(ro,rd,vec3(-.056,.078,.138),vec3(.166,.022,.023),3.,hit,n,mat);
+  slab(ro,rd,vec3(-.217,.101,.033),vec3(.019,.122,.094),3.,hit,n,mat);
+  slab(ro,rd,vec3(.177,.141,.003),vec3(.022,.098,.065),3.,hit,n,mat);
+  slab(ro,rd,vec3(.10,.208,.003),vec3(.083,.021,.065),3.,hit,n,mat);
+  // Stair treads change the way the slot's light reaches the landing.
+  for(int i=0;i<6;i++){
+    float step=float(i);
+    float rise=.005+step*.012;
+    slab(ro,rd,vec3(-.055,-.193+step*.041,-.06+rise*.5),
+      vec3(.079,.021,rise*.5),3.2,hit,n,mat);
+  }
+  slab(ro,rd,vec3(-.054,.151,-.019),vec3(.084,.085,.041),3.0,hit,n,mat);
+  slab(ro,rd,vec3(.097,-.102,-.023),vec3(.015,.093,.037),3.,hit,n,mat);
 }
 vec3 levelModel(vec2 p) {
-  float key=exp(-3.5*length((p-vec2(-.18,.16))*vec2(1.,1.21)));
-  vec3 c=mix(vec3(.073,.051,.05),vec3(.279,.204,.153),key);
-  c*=1.-.45*exp(-7.*length((p-vec2(.026,-.08))*vec2(.91,1.4)));
-  float pitch=mix(.055,.84,modelProgress);
-  float horizontal=sin(pitch),vertical=cos(pitch),lift=mix(.072,1.,modelProgress);
+  float glow=exp(-3.1*length((p-vec2(-.21,.21))*vec2(.95,1.1)));
+  vec3 c=mix(vec3(.057,.057,.058),vec3(.25,.235,.204),glow);
+  c*=1.-.58*exp(-6.8*length((p-vec2(.049,-.157))*vec2(.83,1.34)));
+  const float pitch=.832;
+  float horizontal=sin(pitch),vertical=cos(pitch);
   vec3 rd=vec3(.0001,horizontal,-vertical);
   vec3 ro=-rd*1.12+vec3(p.x,p.y*vertical,p.y*horizontal);
-  ro.xy=rotateMap(ro.xy,-.13-.28*modelProgress);
-  rd.xy=rotateMap(rd.xy,-.13-.28*modelProgress);
-  ro.z/=lift;rd.z/=lift;
+  float yaw=mix(-.92,.24,modelProgress);
+  ro.xy=rotateMap(ro.xy,yaw);
+  rd.xy=rotateMap(rd.xy,yaw);
   float hit=3.,mat=0.;
   vec3 n=vec3(0.,0.,1.);
-  slab(ro,rd,vec3(0.,0.,-.095),vec3(.299,.257,.032),1.,hit,n,mat);
-  slab(ro,rd,vec3(0.,0.,-.052),vec3(.287,.244,.014),2.,hit,n,mat);
-  // Rooms and corridors, with deliberate openings along the walkable route.
-  slab(ro,rd,vec3(-.108,.045,-.021),vec3(.144,.137,.019),3.,hit,n,mat);
-  slab(ro,rd,vec3(.121,-.062,-.019),vec3(.135,.105,.021),3.,hit,n,mat);
-  slab(ro,rd,vec3(.137,.119,-.021),vec3(.114,.068,.019),3.,hit,n,mat);
-  slab(ro,rd,vec3(-.10,-.160,-.023),vec3(.072,.073,.017),3.,hit,n,mat);
-  slab(ro,rd,vec3(-.248,.055,.038),vec3(.016,.129,.054),4.,hit,n,mat);
-  slab(ro,rd,vec3(-.127,.177,.038),vec3(.125,.015,.054),4.,hit,n,mat);
-  slab(ro,rd,vec3(.018,.123,.032),vec3(.016,.063,.047),4.,hit,n,mat);
-  slab(ro,rd,vec3(-.203,-.081,.022),vec3(.050,.015,.035),4.,hit,n,mat);
-  slab(ro,rd,vec3(.235,-.059,.025),vec3(.017,.102,.040),4.,hit,n,mat);
-  slab(ro,rd,vec3(.152,-.158,.025),vec3(.083,.015,.040),4.,hit,n,mat);
-  slab(ro,rd,vec3(.101,.182,.024),vec3(.080,.015,.039),4.,hit,n,mat);
-  slab(ro,rd,vec3(.238,.115,.024),vec3(.017,.080,.039),4.,hit,n,mat);
-  slab(ro,rd,vec3(-.161,-.173,.013),vec3(.015,.057,.029),4.,hit,n,mat);
-  slab(ro,rd,vec3(-.088,-.222,.013),vec3(.072,.012,.029),4.,hit,n,mat);
-  if (mat==0.)return c;
+  structure(ro,rd,hit,n,mat);
+  if(mat==0.)return c;
   vec3 point=ro+rd*hit;
-  float plan=1.-smoothstep(.08,.62,modelProgress);
-  float blueprintLine=min(abs(fract(point.x*46.+.5)-.5),abs(fract(point.y*46.+.5)-.5));
-  vec3 blueprintBase=vec3(.065,.163,.208)+vec3(.115,.23,.29)*(1.-smoothstep(.012,.095,blueprintLine));
-  vec3 sun=normalize(vec3(-.45,-.53,.73));
-  float diffuse=.34+.66*max(0.,dot(n,sun));
-  if(mat<1.5){
-    float stripes=.020*cos(point.z*2400.);
-    return mix(mix(vec3(.20,.13,.11),vec3(.58,.40,.30),diffuse)+stripes,blueprintBase*.64,plan);
-  }
-  if(mat<2.5) return mix(vec3(.13,.105,.098)*diffuse,blueprintBase*.88,plan);
-  if(mat<3.5) {
-    float grid=min(abs(fract(point.x*46.+.5)-.5),abs(fract(point.y*46.+.5)-.5));
-    float track=min(line2(point.xy,vec2(-.109,.064),vec2(-.109,-.046)),line2(point.xy,vec2(-.109,-.046),vec2(.092,-.046)));
-    track=min(track,line2(point.xy,vec2(.092,-.046),vec2(.14,.126)));
-    vec3 basalt=vec3(.32,.256,.193)*diffuse+vec3(.043,.033,.021)*(1.-smoothstep(.01,.11,grid));
-    return mix(mix(basalt,blueprintBase,plan),mix(vec3(.77,.73,.42),vec3(.49,.88,.93),plan),disk(track-.0022)*smoothstep(.85,1.,n.z));
-  }
-  float shimmer=.012*cos(point.x*430.+point.z*650.);
-  return mix(mix(vec3(.39,.25,.176),vec3(.84,.72,.55),diffuse)+shimmer,vec3(.57,.84,.93),plan);
+  vec3 sun=normalize(vec3(-.40,-.66,.64));
+  float shadow=2.,sm=0.;
+  vec3 shadowNormal;
+  structure(point+n*.0009,sun,shadow,shadowNormal,sm);
+  float occlusion=shadow<1.5?.17:1.;
+  float key=max(0.,dot(n,sun));
+  float bounce=max(0.,dot(n,normalize(vec3(.73,.38,.55))));
+  float diffuse=.22+.77*key*occlusion+.14*bounce;
+  if(mat<1.5)return vec3(.24,.213,.177)*diffuse+.018;
+  vec3 stone=mix(vec3(.57,.549,.497),vec3(.84,.805,.710),mat>2.5?.58:.29);
+  float seams=.024*smoothstep(.93,.993,cos(point.z*119.+point.y*17.))*smoothstep(.35,.96,1.-abs(n.z));
+  float pores=fract(sin(dot(point.xy+point.z,vec2(1312.5,7273.7)))*13172.5)*.028;
+  float contact=.08*exp(-abs(point.x+.214)*63.)*exp(-max(0.,point.z+.05)*22.);
+  return max(vec3(0.),stone*(diffuse-contact-seams)+pores);
 }
+
 void main() {
   vec2 uv = gl_FragCoord.xy / size;
   vec2 p = (uv-vec2(.5,.58)) * size / min(size.x,size.y);
@@ -205,7 +217,8 @@ void main() {
   } else if (kind < 2.5) {
     c=reader(p);
   } else {
-    c=levelModel(p);
+    vec2 aa=vec2(.29,.24)/min(size.x,size.y);
+    c=(levelModel(p-aa)+levelModel(p+aa))*.5;
   }
   gl_FragColor = vec4(clamp(c + grain,0.,1.),1.);
 }
@@ -364,7 +377,7 @@ export function LandingShaders({ projections }: { projections: ShowcaseProjectio
     const cleanups = Array.from(document.querySelectorAll<HTMLCanvasElement>('.resource-showcase canvas'), (canvas) => {
       const tile = canvas.parentElement!;
       const kind = motifs.findIndex((value) => value === tile.dataset.motif);
-      const scene = { rotation: 0, model: .68 };
+      const scene = { rotation: 0, model: .5 };
       const { dispose, refresh, rotate, grab } = mount(canvas, kind, motion, scene);
       const slot = tile.querySelector('.showcase-interaction-slot');
       if (slot) scenes.push({ kind, slot, scene, refresh, rotate, grab });
