@@ -13,19 +13,39 @@ void main() { gl_Position = vec4(p,0.,1.); }
 `;
 
 const fragment = `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
 precision mediump float;
+#endif
 uniform vec2 size;
 uniform float kind, time, rotation;
 uniform vec3 hands;
+uniform float watchLight;
 uniform float levels[6];
 #define PI 3.14159265
 float ink(float d, float w) { return 1. - smoothstep(w, w + .006, abs(d)); }
 float disk(float d) { return 1. - smoothstep(0., .006, d); }
 float box(vec2 p, vec2 b) { vec2 q = abs(p) - b; return length(max(q, 0.)) + min(max(q.x,q.y),0.); }
-float hand(vec2 p, float angle, float reach, float tail, float width) {
+vec3 gold(float reflection) {
+  vec3 dark = vec3(.21,.105,.046);
+  vec3 warm = vec3(.73,.49,.24);
+  vec3 champagne = vec3(1.,.93,.72);
+  float t = clamp(reflection,0.,1.);
+  return mix(mix(dark,warm,smoothstep(.02,.58,t)),champagne,smoothstep(.52,1.,t));
+}
+float squared(float v) { return v*v; }
+float roundedBox(vec2 p, vec2 b, float radius) {
+  return box(p,b-vec2(radius))-radius;
+}
+vec3 polishedHand(vec3 base, vec2 p, float angle, float reach, float tail, float width) {
   vec2 axis = vec2(sin(angle),cos(angle));
   vec2 local = vec2(dot(p,axis),dot(p,vec2(-axis.y,axis.x)));
-  return disk(box(local-vec2((reach-tail)*.5,0.),vec2((reach+tail)*.5,width)));
+  float taper = mix(1.,.35,smoothstep(reach*.68,reach,local.x));
+  float silhouette = disk(box(local-vec2((reach-tail)*.5,0.),vec2((reach+tail)*.5,width*taper)));
+  float bevel = .18 + .7*smoothstep(-.17,.21,local.y/(width*taper));
+  bevel += .13*pow(max(0.,cos(angle-watchLight-.63)),12.);
+  return mix(base,gold(bevel),silhouette);
 }
 void main() {
   vec2 uv = gl_FragCoord.xy / size;
@@ -44,32 +64,64 @@ void main() {
     float sweep = step(.88, cos(a+rotation+1.57)) * ink(r-.269,.009);
     c += vec3(.52,.65,.88)*sweep;
   } else if (kind < 1.5) {
-    c = mix(vec3(.07,.076,.073),vec3(.26,.23,.17),light);
-    // Crown, lugs, stepped bezel and dial all reference the same dial centre.
-    float crownStem = disk(box(p-vec2(.304,0.),vec2(.024,.012)));
-    float crown = disk(box(p-vec2(.329,0.),vec2(.021,.025)));
-    float flutes = smoothstep(.26,.72,cos(p.y*900.));
-    c = mix(c,vec3(.33,.25,.15),crownStem);
-    c = mix(c,mix(vec3(.31,.24,.15),vec3(.72,.59,.36),flutes*.55+.25),crown);
-    float lugs = disk(box(vec2(abs(p.x)-.105,abs(p.y)-.264),vec2(.035,.045)));
-    c = mix(c,vec3(.37,.29,.18),lugs*.72);
-    vec3 brass = mix(vec3(.31,.23,.13),vec3(.87,.73,.48),.51+.31*sin(a*2.+.92));
-    c = mix(c,brass,disk(r-.293));
-    c += vec3(.33,.26,.17)*ink(r-.285,.0015);
-    c = mix(c,vec3(.085,.093,.087),disk(r-.273));
-    c = mix(c,mix(vec3(.061,.086,.078),vec3(.124,.151,.131),max(0.,1.-r*2.8)),disk(r-.266));
-    c += vec3(.28,.24,.15)*ink(r-.260,.001);
-    float minute = smoothstep(.84,.96,cos(a*60.)) * smoothstep(.237,.240,r) * (1.-smoothstep(.249,.251,r));
-    float hour = smoothstep(.94,.984,cos(a*12.)) * smoothstep(.216,.220,r) * (1.-smoothstep(.247,.250,r));
-    float cardinal = smoothstep(.997,.999,cos(a*4.)) * smoothstep(.218,.222,r) * (1.-smoothstep(.247,.250,r));
-    c = mix(c,vec3(.62,.52,.34),minute*.72);
-    c = mix(c,vec3(.91,.82,.59),max(hour,cardinal));
-    // Each hand uses an angle from 12 o'clock and the same origin as the marks.
-    c = mix(c,vec3(.84,.73,.53),hand(p,hands.x,.147,.018,.011));
-    c = mix(c,vec3(.96,.88,.69),hand(p,hands.y,.209,.024,.006));
-    c = mix(c,vec3(.85,.41,.27),hand(p,hands.z,.224,.063,.0018));
-    c = mix(c,vec3(.48,.36,.22),disk(r-.014));
-    c = mix(c,vec3(.94,.80,.54),disk(r-.008));
+    // Soft studio light on the backing, then the shadow under the raised case.
+    float studio = exp(-2.4*length((uv-vec2(.27,.81))*vec2(1.,.77)));
+    c = mix(vec3(.055,.043,.039),vec3(.30,.225,.157),studio);
+    float caseShadow = exp(-dot(p-vec2(.024,-.048),p-vec2(.024,-.048))*11.);
+    c *= 1.-.48*caseShadow;
+    // A polished sidewall and grooved crown, not a flat stroke.
+    vec2 lug = vec2(abs(p.x)-.111,abs(p.y)-.266);
+    lug.x += lug.y*.23;
+    float lugStep = disk(roundedBox(lug,vec2(.037,.055),.015));
+    float lugFace = .31 + .36*smoothstep(-.032,.023,lug.x) + .28*pow(max(0.,cos(lug.y*36.-.25)),9.);
+    c = mix(c,gold(lugFace),lugStep*.95);
+    float crownStem = disk(roundedBox(p-vec2(.3,0.),vec2(.021,.013),.004));
+    c = mix(c,gold(.40+.35*smoothstep(-.01,.014,p.y)),crownStem);
+    vec2 crown = p-vec2(.322,0.);
+    float crownBody = disk(roundedBox(crown,vec2(.027,.025),.007));
+    float knurl = .13*cos(crown.y*920.);
+    float crownGlint = pow(max(0.,cos((crown.y-.005)*85.)),8.);
+    c = mix(c,gold(.29+.32*crownGlint+knurl+.19*smoothstep(0.,.022,crown.x)),crownBody);
+
+    float theta = a + watchLight;
+    float key = pow(max(0.,cos(theta-2.07)),9.);
+    float rimLight = pow(max(0.,cos(theta+.78)),12.);
+    float bounce = pow(max(0.,cos(theta-.52)),3.);
+    float broad = .31+.33*key+.21*rimLight+.15*bounce;
+    // The radial profile models the face and both sloped bevels. Each bevel
+    // bends the reflection differently, creating the contrasting metal bands.
+    float body = disk(length(p-vec2(0.,-.007))-.299);
+    c = mix(c,gold(.20+.44*rimLight+.22*bounce),body);
+    float bezel = disk(r-.300);
+    float outer = smoothstep(.286,.299,r);
+    float inner = 1.-smoothstep(.270,.285,r);
+    float crest = exp(-squared((r-.288)/.0034));
+    float brushed = .042*cos(r*1580.) + .023*cos(r*4120.+sin(theta*7.));
+    float glint = pow(max(0.,cos(theta-2.05)),28.) + .70*pow(max(0.,cos(theta+.86)),29.);
+    vec3 ring = gold(broad + .24*crest + .25*glint - .32*outer - .22*inner + brushed);
+    c = mix(c,ring,bezel);
+    c = mix(c,gold(.43+.51*key+.22*rimLight),ink(r-.296,.0007)*.68);
+    c = mix(c,gold(.52+.36*rimLight+.24*key),ink(r-.272,.0008)*.76);
+    // Midnight enamel with subtle radial brushing under the crystal.
+    float faceLight = max(0.,.68+.34*cos(theta-1.8));
+    float rays = (.45*cos(a*115.)+.28*cos(a*217.)+.15*cos(a*341.))*smoothstep(.008,.13,r);
+    vec3 enamel = mix(vec3(.043,.060,.046),vec3(.112,.142,.105),faceLight*.78+rays*.13);
+    c = mix(c,enamel,disk(r-.266));
+    c = mix(c,gold(.48+.21*key),ink(r-.252,.0005)*.44);
+    float minute = smoothstep(.84,.96,cos(a*60.)) * smoothstep(.237,.240,r) * (1.-smoothstep(.248,.251,r));
+    float hour = smoothstep(.94,.984,cos(a*12.)) * smoothstep(.216,.220,r) * (1.-smoothstep(.246,.250,r));
+    float cardinal = smoothstep(.997,.999,cos(a*4.)) * smoothstep(.218,.222,r) * (1.-smoothstep(.245,.250,r));
+    c = mix(c,gold(.57+.18*cos(theta-2.)),minute*.79);
+    c = mix(c,gold(.74+.20*cos(theta-2.)),max(hour,cardinal));
+    c = polishedHand(c,p,hands.x,.149,.021,.010);
+    c = polishedHand(c,p,hands.y,.211,.027,.0066);
+    float seconds = disk(box(vec2(dot(p,vec2(sin(hands.z),cos(hands.z))),dot(p,vec2(-cos(hands.z),sin(hands.z))))-vec2(.084,0.),vec2(.147,.0016)));
+    c = mix(c,vec3(.92,.49,.30),seconds*.97);
+    c = mix(c,gold(.37),disk(r-.015));
+    c = mix(c,gold(.81),disk(r-.009));
+    // A faint broad reflection finishes the crystal without veiling the dial.
+    float crystal = exp(-squared((p.y-p.x*.62-.14)/.047))*disk(r-.258);
+    c += vec3(.055,.047,.033)*crystal;
   } else if (kind < 2.5) {
     c = mix(vec3(.025,.075,.063),vec3(.13,.31,.24),light);
     float col = clamp(floor((p.x+.32)/.105), 0., 5.);
@@ -140,12 +192,13 @@ function mount(canvas: HTMLCanvasElement, kind: number, motion: MediaQueryList, 
   const time = gl.getUniformLocation(program, 'time');
   const rotation = gl.getUniformLocation(program, 'rotation');
   const hands = gl.getUniformLocation(program, 'hands');
+  const watchLight = gl.getUniformLocation(program, 'watchLight');
   const levels = gl.getUniformLocation(program, 'levels[0]');
   gl.uniform1f(gl.getUniformLocation(program, 'kind'), kind);
 
   let snapFrame = 0;
   let frame = 0, elapsed = 0, last: number | undefined;
-  let hovered = false, focused = false;
+  let hovered = false, focused = false, lightAngle = 0;
   const tile = canvas.parentElement!;
   function draw() {
     const dpr = Math.min(devicePixelRatio, 1.5);
@@ -159,7 +212,10 @@ function mount(canvas: HTMLCanvasElement, kind: number, motion: MediaQueryList, 
     gl!.uniform2f(size, width, height);
     gl!.uniform1f(time, elapsed);
     gl!.uniform1f(rotation, scene.rotation % turn);
-    if (kind === 1) gl!.uniform3f(hands, ...watchHands(elapsed));
+    if (kind === 1) {
+      gl!.uniform3f(hands, ...watchHands(elapsed));
+      gl!.uniform1f(watchLight, lightAngle);
+    }
     gl!.uniform1fv(levels, scene.levels);
     gl!.drawArrays(gl!.TRIANGLES, 0, 3);
     if (!gl!.isContextLost()) canvas.dataset.rendered = '';
@@ -181,6 +237,11 @@ function mount(canvas: HTMLCanvasElement, kind: number, motion: MediaQueryList, 
   }
   const enter = () => { hovered = true; sync(); };
   const leave = () => { hovered = false; sync(); };
+  const relight = (event: PointerEvent) => {
+    if (kind !== 1 || motion.matches) return;
+    const bounds = tile.getBoundingClientRect();
+    lightAngle = ((event.clientX-bounds.left)/bounds.width-.5)*.72;
+  };
   const focus = () => { focused = true; sync(); };
   const blur = () => { focused = false; sync(); };
   const lost = () => { delete canvas.dataset.rendered; sync(); };
@@ -188,6 +249,7 @@ function mount(canvas: HTMLCanvasElement, kind: number, motion: MediaQueryList, 
   resize.observe(canvas);
   tile.addEventListener('pointerenter', enter);
   tile.addEventListener('pointerleave', leave);
+  if (kind === 1) tile.addEventListener('pointermove', relight);
   tile.addEventListener('focusin', focus);
   tile.addEventListener('focusout', blur);
   canvas.addEventListener('webglcontextlost', lost);
@@ -217,6 +279,7 @@ function mount(canvas: HTMLCanvasElement, kind: number, motion: MediaQueryList, 
     resize.disconnect();
     tile.removeEventListener('pointerenter', enter);
     tile.removeEventListener('pointerleave', leave);
+    if (kind === 1) tile.removeEventListener('pointermove', relight);
     tile.removeEventListener('focusin', focus);
     tile.removeEventListener('focusout', blur);
     canvas.removeEventListener('webglcontextlost', lost);

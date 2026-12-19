@@ -94,17 +94,7 @@ main[data-docs-islands-landing] .landing-composition .landing-link-primary {
   border-radius: 9px;
 }
 [data-docs-islands-landing] .showcase-detail-link .showcase-arrow { inline-size: 16px; block-size: 16px; }
-.showcase-detail-link::before {
-  content: '';
-  position: absolute;
-  inset: 6px;
-  border-radius: 8px;
-  border: 1px solid #ffffff26;
-  background: #0a0b1480;
-  z-index: -1;
-}
-.showcase-detail-link:is(:hover, :focus-visible)::before { background: #20232c; }
-
+.showcase-detail-link:hover .showcase-arrow { opacity: .75; }
 
 .showcase-wheel-control, .showcase-faders {
   position: absolute;
