@@ -86,7 +86,7 @@ main[data-docs-islands-landing] .landing-composition .landing-link-primary {
   color: #ffffffdc;
   text-wrap: balance;
 }
-@media (width <= 360px) {
+@media (width <= 380px) {
   [data-docs-islands-landing] .landing-composition .resource-showcase {
     grid-auto-rows: minmax(218px, 1fr);
   }
@@ -306,8 +306,8 @@ main[data-docs-islands-landing] .landing-composition .landing-link-primary {
 }
 
 @media (width <= 600px) {
-  .showcase-track-name { inset-block-start: 69%; }
+  .showcase-track-name { inset: auto 0 calc(var(--showcase-padding) + 40px); line-height: 1; }
 }
-@media (width <= 360px) {
-  .showcase-track-name { inset-block-start: 65.5%; }
+@media (width <= 380px) {
+  .showcase-track-name { inset-block-end: calc(var(--showcase-padding) + 54px); }
 }
