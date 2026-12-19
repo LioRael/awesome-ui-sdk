@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import type { ReactNode } from 'react';
 import { SearchDialog, ThemeSwitcher } from '@docs-sdk-dev/react/client';
 import { pageActionsTheme } from '@docs-sdk-dev/react/page-actions';
 import '@docs-sdk-dev/react/page-actions.css';
@@ -11,16 +10,11 @@ const readerActions = pageActionsTheme({
   placement: 'outline',
 });
 
-export function DocsSitePage({ page, landing }: { page: PresentedPage; landing?: ReactNode }) {
-  const doc: PresentedPage = landing ? {
-    ...page,
-    document: { ...page.document, presentation: { ...page.document.presentation, layout: 'full' as const, sidebar: false } },
-    native: { default: () => landing },
-  } : page;
+export function DocsSitePage({ page }: { page: PresentedPage }) {
   return (
     <DocsPage
-      page={doc}
-      theme={landing ? undefined : readerActions}
+      page={page}
+      theme={readerActions}
       siteTitle="Awesome UI SDK"
       link={(props) => <Link {...props} />}
       search={<SearchDialog endpoint="/api/search" />}

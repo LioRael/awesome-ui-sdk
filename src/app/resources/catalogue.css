@@ -1,0 +1,15 @@
+.catalogue-dimensions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  margin-block: 1rem 1.5rem;
+}
+.catalogue-dimension {
+  display: grid;
+  gap: 0.375rem;
+  min-inline-size: min(11rem, 100%);
+}
+.catalogue-dimension > span {
+  font-size: 0.8125rem;
+  color: var(--docs-color-control, inherit);
+}

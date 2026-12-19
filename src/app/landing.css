@@ -1,5 +1,51 @@
-/* Let the stock landing composer use the full panel rather than the reading measure. */
-[data-docs-islands-shell] > .layout > main:has([data-docs-islands-landing]) {
-  --docs-layout-content-width: 100%;
-  padding: 0;
+[data-docs-islands-landing] {
+  min-block-size: 100svh;
+  --docs-landing-title-size: clamp(34px, 12.5cqw, 144px);
+  --docs-shape-panel-radius: 14px;
+  --docs-landing-art-height: 340px;
 }
+
+[data-docs-islands-landing] .landing-composition .resource-showcase {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: minmax(180px, 1fr);
+  gap: var(--landing-gap);
+  background: transparent;
+  overflow: visible;
+}
+
+.showcase-tile {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: end;
+  min-inline-size: 0;
+  padding: clamp(12px, 1.55vw, 25px);
+  overflow: hidden;
+  border-radius: var(--landing-radius);
+  color: #fff !important;
+  background: radial-gradient(ellipse at 60% 33%, var(--art-tint), var(--art-base) 72%);
+}
+.showcase-tile[data-motif="wheel"] { --art-base: #151c30; --art-tint: #6578ae; }
+.showcase-tile[data-motif="watch"] { --art-base: #242827; --art-tint: #9a8060; }
+.showcase-tile[data-motif="audio"] { --art-base: #0d2621; --art-tint: #5f9977; }
+.showcase-tile[data-motif="city"] { --art-base: #321835; --art-tint: #aa5473; }
+.showcase-tile::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(transparent 56%, #070b11c9);
+  pointer-events: none;
+}
+[data-docs-islands-landing] .showcase-tile canvas {
+  z-index: -2;
+  visibility: hidden;
+  pointer-events: none;
+}
+[data-docs-islands-landing] .showcase-tile canvas[data-rendered] { visibility: visible; }
+.showcase-caption { display: grid; gap: 0.12rem; line-height: 1.2; }
+.showcase-caption strong { font-size: clamp(0.94rem, 1.4vw, 1.4rem); font-weight: 590; }
+.showcase-caption small { font-size: clamp(0.68rem, 0.9vw, 0.9rem); color: #ffffffdc; }
+.showcase-arrow { position: absolute; inset: 0.75rem 0.85rem auto auto; font-size: 1.1rem; }
+.showcase-tile:focus-visible { outline-offset: -5px !important; }
