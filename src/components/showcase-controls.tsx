@@ -3,8 +3,7 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { bindDrag, dragThreshold } from '@ui-sdk/core';
 import { Button } from '@ui-sdk/react/button';
-import { clampLens, maxLensOffset } from '../lib/showcase-objects';
-import type { CSSProperties } from 'react';
+import { readerDocument, readerMarkdown } from '../lib/showcase-reader';
 
 import { angleDelta, rotationForTrack, settleToTrack, trackAt, tracks, trackStep } from '../lib/showcase-motion';
 
@@ -83,61 +82,61 @@ export function ShowcaseWheel({ onChange, onGrab }: {
   </>;
 }
 
-export function ShowcaseLens({ onChange }: { onChange(offset: number): void }) {
-  const [offset, setOffset] = useState(0);
-  const current = useRef(0);
-  const stop = useRef<(() => void) | undefined>(undefined);
-  useEffect(() => () => stop.current?.(), []);
-  function position(value: number) {
-    const next = clampLens(value);
-    current.current = next;
-    setOffset(next);
+export function ShowcaseReader({ onChange }: { onChange(markdown: boolean): void }) {
+  const [markdown,setMarkdown]=useState(false);
+  return <div className="showcase-reader" data-format={markdown ? 'markdown' : 'web'}>
+    <div className="showcase-reader-screen" aria-live="polite">
+      {markdown
+        ? <pre>{readerMarkdown()}</pre>
+        : <div className="showcase-reader-page"><small>Components</small><strong>{readerDocument.title}</strong><span>{readerDocument.description}</span><code>{readerDocument.code}</code></div>}
+    </div>
+    <Button className="showcase-reader-switch" aria-label="Show Markdown" aria-pressed={markdown} onClick={() => {
+      const next=!markdown;
+      setMarkdown(next);
+      onChange(next);
+    }}>
+      <span data-current={!markdown}>Web</span><span data-current={markdown}>Markdown</span>
+    </Button>
+  </div>;
+}
+
+const maxTurn=.72;
+export function ShowcaseModel({ onChange }: { onChange(angle: number): void }) {
+  const [angle,setAngle]=useState(0);
+  const current=useRef(0);
+  const stop=useRef<(() => void) | undefined>(undefined);
+  useEffect(()=>()=>stop.current?.(),[]);
+  function rotate(value:number) {
+    const next=Math.max(-maxTurn,Math.min(maxTurn,value));
+    current.current=next;
+    setAngle(next);
     onChange(next);
   }
-  return <div className="showcase-lens-control" tabIndex={0} role="slider" aria-label="Glass lens position"
-    aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round((offset/maxLensOffset+1)*50)}
-    style={{ '--lens-offset': offset } as CSSProperties}
+  return <div className="showcase-model-control" tabIndex={0} role="slider" aria-label="Level model rotation"
+    aria-valuemin={-41} aria-valuemax={41} aria-valuenow={Math.round(angle*180/Math.PI)}
     onPointerDown={(event) => {
-      if (event.button !== 0 || !event.isPrimary) return;
+      if(event.button!==0||!event.isPrimary)return;
       const el=event.currentTarget;
-      const tile=el.closest('.showcase-tile')!.getBoundingClientRect();
-      const unit=Math.min(tile.width,tile.height);
-      const from=current.current;
-      const start=event.clientX;
+      const width=el.getBoundingClientRect().width;
+      const from=current.current, start=event.clientX;
       el.focus({preventScroll:true});
       stop.current?.();
       stop.current=bindDrag(el,event.nativeEvent,{
         threshold:dragThreshold,cancelOnEscape:true,
-        onMove({ x }) { position(from+(x-start)/unit); },
-        onEnd(_event,canceled) { stop.current=undefined; if(canceled)position(from); },
+        onMove({ x }) { rotate(from+(x-start)/width*1.9); },
+        onEnd(_event,canceled) { stop.current=undefined; if(canceled)rotate(from); },
       });
     }}
     onKeyDown={(event) => {
       let next=current.current;
       switch(event.key){
-        case 'ArrowRight': next+=.024; break;
-        case 'ArrowLeft': next-=.024; break;
-        case 'Home': next=-maxLensOffset; break;
-        case 'End': next=maxLensOffset; break;
+        case 'ArrowRight': next+=.10; break;
+        case 'ArrowLeft': next-=.10; break;
+        case 'Home': next=-maxTurn; break;
+        case 'End': next=maxTurn; break;
         default: return;
       }
       event.preventDefault();
-      position(next);
+      rotate(next);
     }} />;
-}
-
-export function ShowcaseDie({ roll }: { roll(result: number, announce: () => void): void }) {
-  const [value,setValue]=useState(20);
-  const [rolling,setRolling]=useState(false);
-  return <>
-    <Button className="showcase-die-control" aria-label="Roll a twenty-sided die" aria-disabled={rolling} onClick={() => {
-      if (rolling) return;
-      const result=1+Math.floor(Math.random()*20);
-      setRolling(true);
-      roll(result,()=>{setValue(result);setRolling(false);});
-    }}>
-      <span className="showcase-die-fallback" aria-hidden="true">{value}</span>
-    </Button>
-    <output className="showcase-visually-hidden" aria-live="polite">{rolling ? 'Rolling' : `Result: ${value}`}</output>
-  </>;
 }

@@ -3,8 +3,8 @@ import type { CatalogueEntry } from './catalogue';
 const studies = [
   { id: 'clickwheel', motif: 'wheel', detail: 'Drag the wheel · browse tracks' },
   { id: 'perpetual', motif: 'watch', detail: 'Timepiece and crown' },
-  { id: 'liquid-glass-ui', motif: 'glass', detail: 'Slide the lens to bend the light' },
-  { id: 'd20-adventures', motif: 'dice', detail: 'Roll the brushed-metal D20' },
+  { id: 'docs-sdk-solid-site', motif: 'reader', title: 'Docs SDK', detail: 'One page, two reading formats' },
+  { id: 'wadsmith', motif: 'map', detail: 'Drag to turn the level model' },
 ] as const;
 
 const escape = (value: string) => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -16,7 +16,7 @@ export function resourceShowcase(hero: string, resources: readonly CatalogueEntr
     const { id, motif, detail } = study;
     const entry = resources.find((resource) => resource.id === id);
     if (!entry) throw new Error(`Missing featured catalogue resource: ${id}`);
-    const name = entry.name;
+    const name = 'title' in study ? study.title : entry.name;
     const art = `<canvas aria-hidden="true"></canvas>`;
     const caption = `<span class="showcase-caption"><strong>${escape(name)}</strong><small>${detail}</small></span>`;
     const arrow = '<svg class="showcase-arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4.25 11.75 11.75 4.25m-6.1 0h6.1v6.1" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg>';

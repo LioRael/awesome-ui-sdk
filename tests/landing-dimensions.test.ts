@@ -20,12 +20,12 @@ describe('Islands landing and catalogue dimensions', () => {
     // Playable tiles reserve a sibling control slot; their details links never wrap the controls.
     expect(home.match(/class="showcase-interaction-slot"/g)).toHaveLength(3);
     expect(home).toContain('aria-label="View Clickwheel details"');
-    expect(home).toContain('aria-label="View Liquid Glass UI details"');
+    expect(home).toContain('aria-label="View Docs SDK details"');
     expect(home.match(/class="showcase-detail-link"/g)).toHaveLength(4);
     expect(home.match(/<svg class="showcase-arrow"/g)).toHaveLength(4);
-    expect(home).toContain('aria-label="View D20 Adventures details"');
+    expect(home).toContain('aria-label="View Wadsmith details"');
     expect(home).not.toContain('href="/resources/vice-city-ui"');
-    for (const id of ['clickwheel', 'perpetual', 'liquid-glass-ui', 'd20-adventures']) {
+    for (const id of ['clickwheel', 'perpetual', 'docs-sdk-solid-site', 'wadsmith']) {
       expect(home).toContain(`href="/resources/${id}"`);
     }
   });

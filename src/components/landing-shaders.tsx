@@ -3,10 +3,9 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { turn, watchHands } from '../lib/showcase-motion';
-import { diceNormals, diceTumble, faceBasis, flattenBasis, type Basis } from '../lib/showcase-objects';
-import { ShowcaseDie, ShowcaseLens, ShowcaseWheel } from './showcase-controls';
+import { ShowcaseModel, ShowcaseReader, ShowcaseWheel } from './showcase-controls';
 
-const motifs = ['wheel', 'watch', 'glass', 'dice'] as const;
+const motifs = ['wheel', 'watch', 'reader', 'map'] as const;
 
 const vertex = `
 attribute vec2 p;
@@ -23,9 +22,7 @@ uniform vec2 size;
 uniform float kind, time, rotation;
 uniform vec3 hands;
 uniform float watchLight;
-uniform float lensOffset, dieLift;
-uniform mat3 dieBasis;
-uniform vec3 dieNormals[20];
+uniform float readMode, modelRotation;
 #define PI 3.14159265
 float ink(float d, float w) { return 1. - smoothstep(w, w + .006, abs(d)); }
 float disk(float d) { return 1. - smoothstep(0., .006, d); }
@@ -50,110 +47,95 @@ vec3 polishedHand(vec3 base, vec2 p, float angle, float reach, float tail, float
   bevel += .13*pow(max(0.,cos(angle-watchLight-.63)),12.);
   return mix(base,gold(bevel),silhouette);
 }
-vec3 foil(vec2 p) {
-  float line=p.x*.76+p.y*.62+.124*sin(4.8*p.y-5.*p.x);
-  float w=clamp(line+.50,0.,1.);
-  vec3 c=mix(vec3(.028,.082,.135),vec3(.042,.295,.328),w);
-  float ribbon=sin((line+.08*sin(7.*p.y))*27.);
-  c=mix(c,vec3(.11,.55,.55),smoothstep(.34,.89,ribbon)*.66);
-  float coral=sin((line-.048)*12.0);
-  c=mix(c,vec3(.94,.38,.27),smoothstep(.79,.99,coral)*smoothstep(.04,.37,p.y+.21));
-  float gilded=exp(-squared((ribbon-.92)/.12));
-  return c+vec3(.36,.50,.45)*gilded*.28;
-}
-vec3 glassLens(vec2 p) {
-  vec3 c=foil(p);
-  vec2 q=p-vec2(lensOffset,0.);
-  float rad=.242,r=length(q);
-  float shade=exp(-length(q+vec2(-.015,.021))*9.2);
-  c*=1.-.46*shade;
-  float height=sqrt(max(0.,1.-squared(r/rad)));
-  vec3 n=normalize(vec3(q/rad,max(.001,height)));
-  vec2 bent=vec2(lensOffset,0.)+q*(.59+.21*height);
-  vec2 disperse=normalize(q+vec2(.0001))*.025*pow(1.-height,1.8);
-  vec3 inner=vec3(foil(bent+disperse).r,foil(bent).g,foil(bent-disperse*.95).b);
-  float fresnel=pow(1.-height,2.15);
-  vec3 env=mix(vec3(.16,.40,.51),vec3(.82,.985,1.),smoothstep(-.7,.85,dot(n,normalize(vec3(-.6,.7,.25)))));
-  vec3 sheen=mix(inner*1.13+vec3(.03,.064,.074),env,fresnel*.77);
-  float studio=pow(max(0.,dot(n,normalize(vec3(-.58,.72,.49)))),28.);
-  sheen+=vec3(.66,.83,.84)*studio*.75;
-  sheen+=vec3(.065,.17,.20)*height;
-  c=mix(c,sheen,disk(r-rad));
-  float angle=atan(q.y,q.x);
-  float glint=pow(max(0.,cos(angle-2.28)),14.)+.65*pow(max(0.,cos(angle+.67)),21.);
-  c=mix(c,mix(vec3(.31,.64,.73),vec3(.95,1.,1.),glint),ink(r-rad,.0006)*(.27+.54*glint));
+vec3 reader(vec2 p) {
+  float studio=exp(-length((p-vec2(-.19,.19))*vec2(1.1,.92))*3.7);
+  vec3 c=mix(vec3(.061,.076,.103),vec3(.24,.29,.37),studio);
+  vec2 shell=p+vec2(0.,-.006);
+  float body=roundedBox(shell,vec2(.313,.306),.057);
+  float shadow=roundedBox(shell+vec2(-.01,.024),vec2(.317,.309),.058);
+  c*=1.-.60*exp(-max(0.,shadow)*38.);
+  float grain=.016*cos(shell.y*1900.)+.007*cos(shell.y*3400.);
+  float foilBand=exp(-squared((shell.y+shell.x*.66-.173)/.085));
+  vec3 rim=mix(vec3(.29,.35,.46),vec3(.83,.86,.94),.42+.48*smoothstep(-.28,.30,shell.y))+grain;
+  c=mix(c,rim,disk(body));
+  c=mix(c,vec3(.93,.95,1.),ink(body,.0008)*(.3+.4*foilBand));
+  float bezel=roundedBox(shell,vec2(.301,.293),.047);
+  c=mix(c,mix(vec3(.105,.13,.18),vec3(.245,.29,.37),foilBand),disk(bezel));
+  float screen=roundedBox(p-vec2(0.,.068),vec2(.267,.200),.019);
+  c=mix(c,vec3(.049,.071,.106),ink(screen,.003)*.82);
+  vec3 web=mix(vec3(.77,.81,.86),vec3(.91,.93,.95),smoothstep(-.12,.26,p.y));
+  vec3 markdown=mix(vec3(.095,.126,.171),vec3(.179,.226,.29),smoothstep(-.12,.26,p.y));
+  c=mix(c,mix(web,markdown,readMode),disk(screen));
+  float line=ink(roundedBox(shell,vec2(.296,.288),.044),.001);
+  c+=vec3(.16,.21,.29)*line*foilBand*.67;
   return c;
 }
-float lineSegment(vec2 p,vec2 a,vec2 b) {
-  vec2 ab=b-a;
-  return length(p-a-ab*clamp(dot(p-a,ab)/dot(ab,ab),0.,1.));
+vec2 rotateMap(vec2 p,float a) {
+  return vec2(cos(a)*p.x-sin(a)*p.y,sin(a)*p.x+cos(a)*p.y);
 }
-float sevenBits(float value) {
-  if(value<.5)return 63.; if(value<1.5)return 6.;
-  if(value<2.5)return 91.; if(value<3.5)return 79.;
-  if(value<4.5)return 102.; if(value<5.5)return 109.;
-  if(value<6.5)return 125.; if(value<7.5)return 7.;
-  if(value<8.5)return 127.; return 111.;
+void slab(vec3 ro,vec3 rd,vec3 center,vec3 halfSize,float material,inout float best,inout vec3 normal,inout float shade) {
+  vec3 v=sign(rd+vec3(.000001))/max(abs(rd),vec3(.00001));
+  vec3 a=(center-halfSize-ro)*v,b=(center+halfSize-ro)*v;
+  vec3 enter=min(a,b),leave=max(a,b);
+  float hit=max(enter.x,max(enter.y,enter.z));
+  if(hit<0.||hit>=best||hit>min(leave.x,min(leave.y,leave.z)))return;
+  vec3 q=(ro+rd*hit-center)/halfSize;
+  vec3 m=abs(q);
+  normal=m.x>m.y&&m.x>m.z?vec3(sign(q.x),0.,0.):m.y>m.z?vec3(0.,sign(q.y),0.):vec3(0.,0.,sign(q.z));
+  // A narrow chamfer lets the thin rails catch the same light as the chassis.
+  vec3 bevel=sign(q)*smoothstep(vec3(.84),vec3(1.),m);
+  normal=normalize(normal+bevel*.43);
+  best=hit; shade=material;
 }
-float partOn(float bits,float place){return mod(floor(bits/place),2.);}
-float numeral(vec2 p,float value) {
-  float bits=sevenBits(value);
-  vec2 lt=vec2(-.018,.035),rt=vec2(.018,.035);
-  vec2 lm=vec2(-.018,0.),rm=vec2(.018,0.);
-  vec2 lb=vec2(-.018,-.035),rb=vec2(.018,-.035);
-  float d=lineSegment(p,lt,rt)+(1.-partOn(bits,1.));
-  d=min(d,lineSegment(p,rt,rm)+(1.-partOn(bits,2.)));
-  d=min(d,lineSegment(p,rm,rb)+(1.-partOn(bits,4.)));
-  d=min(d,lineSegment(p,lb,rb)+(1.-partOn(bits,8.)));
-  d=min(d,lineSegment(p,lm,lb)+(1.-partOn(bits,16.)));
-  d=min(d,lineSegment(p,lt,lm)+(1.-partOn(bits,32.)));
-  d=min(d,lineSegment(p,lm,rm)+(1.-partOn(bits,64.)));
-  return 1.-smoothstep(.003,.005,d);
+float line2(vec2 p,vec2 start,vec2 end) {
+  vec2 d=end-start;
+  return length(p-start-d*clamp(dot(p-start,d)/dot(d,d),0.,1.));
 }
-vec3 metalDie(vec2 p,vec3 base) {
-  float drop=length((p-vec2(.037,-.157))*vec2(.96,1.25));
-  base*=1.-.63*exp(-drop*8.2)*(1.-.55*dieLift);
-  vec3 ro=dieBasis*vec3(p-vec2(0.,dieLift*.09),.86);
-  vec3 rd=dieBasis*vec3(0.,0.,-1.);
-  const float thickness=.238;
-  float nearT=0.,farT=2.,face=0.;
+vec3 levelModel(vec2 p) {
+  float key=exp(-3.5*length((p-vec2(-.18,.16))*vec2(1.,1.21)));
+  vec3 c=mix(vec3(.073,.051,.05),vec3(.279,.204,.153),key);
+  c*=1.-.45*exp(-7.*length((p-vec2(.026,-.08))*vec2(.91,1.4)));
+  vec3 rd=vec3(.0001,.73,-.68345);
+  vec3 ro=-rd*1.12+vec3(p.x,p.y*.68345,p.y*.73);
+  ro.xy=rotateMap(ro.xy,-.32+modelRotation);
+  rd.xy=rotateMap(rd.xy,-.32+modelRotation);
+  float hit=3.,mat=0.;
   vec3 n=vec3(0.,0.,1.);
-  for(int i=0;i<20;i++) {
-    vec3 plane=dieNormals[i];
-    float margin=thickness-dot(plane,ro), denom=dot(plane,rd);
-    if(abs(denom)<.00002){if(margin<0.)return base;}
-    else {
-      float at=margin/denom;
-      if(denom<0. && at>nearT){nearT=at;n=plane;face=float(i+1);}
-      if(denom>0.)farT=min(farT,at);
-    }
+  slab(ro,rd,vec3(0.,0.,-.095),vec3(.299,.257,.032),1.,hit,n,mat);
+  slab(ro,rd,vec3(0.,0.,-.052),vec3(.287,.244,.014),2.,hit,n,mat);
+  // Rooms and corridors, with deliberate openings along the walkable route.
+  slab(ro,rd,vec3(-.108,.045,-.021),vec3(.144,.137,.019),3.,hit,n,mat);
+  slab(ro,rd,vec3(.121,-.062,-.019),vec3(.135,.105,.021),3.,hit,n,mat);
+  slab(ro,rd,vec3(.137,.119,-.021),vec3(.114,.068,.019),3.,hit,n,mat);
+  slab(ro,rd,vec3(-.10,-.160,-.023),vec3(.072,.073,.017),3.,hit,n,mat);
+  slab(ro,rd,vec3(-.248,.055,.038),vec3(.016,.129,.054),4.,hit,n,mat);
+  slab(ro,rd,vec3(-.127,.177,.038),vec3(.125,.015,.054),4.,hit,n,mat);
+  slab(ro,rd,vec3(.018,.123,.032),vec3(.016,.063,.047),4.,hit,n,mat);
+  slab(ro,rd,vec3(-.203,-.081,.022),vec3(.050,.015,.035),4.,hit,n,mat);
+  slab(ro,rd,vec3(.235,-.059,.025),vec3(.017,.102,.040),4.,hit,n,mat);
+  slab(ro,rd,vec3(.152,-.158,.025),vec3(.083,.015,.040),4.,hit,n,mat);
+  slab(ro,rd,vec3(.101,.182,.024),vec3(.080,.015,.039),4.,hit,n,mat);
+  slab(ro,rd,vec3(.238,.115,.024),vec3(.017,.080,.039),4.,hit,n,mat);
+  slab(ro,rd,vec3(-.161,-.173,.013),vec3(.015,.057,.029),4.,hit,n,mat);
+  slab(ro,rd,vec3(-.088,-.222,.013),vec3(.072,.012,.029),4.,hit,n,mat);
+  if (mat==0.)return c;
+  vec3 point=ro+rd*hit;
+  vec3 sun=normalize(vec3(-.45,-.53,.73));
+  float diffuse=.34+.66*max(0.,dot(n,sun));
+  if(mat<1.5){
+    float stripes=.020*cos(point.z*2400.);
+    return mix(vec3(.20,.13,.11),vec3(.58,.40,.30),diffuse)+stripes;
   }
-  if(nearT>=farT||face<.5)return base;
-  vec3 hit=ro+rd*nearT;
-  float clearance=1.;
-  vec3 other=n;
-  for(int i=0;i<20;i++){
-    vec3 candidate=dieNormals[i];
-    float away=thickness-dot(hit,candidate);
-    if(dot(n,candidate)<.998 && away<clearance){clearance=away;other=candidate;}
+  if(mat<2.5) return vec3(.13,.105,.098)*diffuse;
+  if(mat<3.5) {
+    float grid=min(abs(fract(point.x*46.+.5)-.5),abs(fract(point.y*46.+.5)-.5));
+    float track=min(line2(point.xy,vec2(-.109,.064),vec2(-.109,-.046)),line2(point.xy,vec2(-.109,-.046),vec2(.092,-.046)));
+    track=min(track,line2(point.xy,vec2(.092,-.046),vec2(.14,.126)));
+    vec3 basalt=vec3(.32,.256,.193)*diffuse+vec3(.043,.033,.021)*(1.-smoothstep(.01,.11,grid));
+    return mix(basalt,vec3(.77,.73,.42),disk(track-.0022)*smoothstep(.85,1.,n.z));
   }
-  float bevel=1.-smoothstep(0.,.010,clearance);
-  vec3 bevelNormal=normalize(mix(n,normalize(n+other),bevel*.92));
-  vec3 cam=vec3(dot(dieBasis[0],bevelNormal),dot(dieBasis[1],bevelNormal),dot(dieBasis[2],bevelNormal));
-  vec3 reflection=reflect(vec3(0.,0.,-1.),cam);
-  float key=pow(max(0.,dot(reflection,normalize(vec3(-.60,.67,.52)))),14.);
-  float rim=pow(max(0.,dot(reflection,normalize(vec3(.64,-.34,.68)))),13.);
-  float soft=max(0.,dot(cam,normalize(vec3(-.42,.56,.71))));
-  vec3 helper=abs(n.y)>.89?vec3(0.,0.,1.):vec3(0.,1.,0.);
-  vec3 tangent=normalize(cross(helper,n));
-  vec2 at=vec2(dot(hit,tangent),dot(hit,cross(n,tangent)));
-  float brush=(.04*cos(at.y*1800.+sin(at.x*41.))+.012*cos(at.y*3870.));
-  vec3 c=mix(vec3(.129,.101,.174),vec3(.55,.50,.66),soft*.73+.13+brush);
-  c+=vec3(.71,.69,.81)*key*.81+vec3(.64,.49,.68)*rim*.7;
-  c=mix(c,c*.54+vec3(.34,.31,.43),bevel*.79);
-  float engraving=face<9.5?numeral(at,face):max(numeral(at+vec2(.026,0.),floor(face/10.)),numeral(at-vec2(.026,0.),mod(face,10.)));
-  c=mix(c,vec3(.088,.062,.117)+.28*c,engraving*(1.-bevel)*.88);
-  return c;
+  float shimmer=.012*cos(point.x*430.+point.z*650.);
+  return mix(vec3(.39,.25,.176),vec3(.84,.72,.55),diffuse)+shimmer;
 }
 void main() {
   vec2 uv = gl_FragCoord.xy / size;
@@ -231,10 +213,9 @@ void main() {
     float crystal = exp(-squared((p.y-p.x*.62-.14)/.047))*disk(r-.258);
     c += vec3(.055,.047,.033)*crystal;
   } else if (kind < 2.5) {
-    c=glassLens(p);
+    c=reader(p);
   } else {
-    vec3 halo=vec3(.28,.208,.34)*exp(-3.5*length((p-vec2(.02,.11))*vec2(.92,1.06)));
-    c=metalDie(p,vec3(.065,.047,.091)+halo);
+    c=levelModel(p);
   }
   gl_FragColor = vec4(clamp(c + grain,0.,1.),1.);
 }
@@ -250,14 +231,14 @@ function shader(gl: WebGLRenderingContext, type: number, source: string) {
   return null;
 }
 
-type Scene = { rotation: number; lens: number; basis: Basis; lift: number };
-type InteractiveScene = { kind: number; slot: Element; scene: Scene; refresh: () => void; rotate: (angle: number, settle: boolean) => void; grab: () => number; roll: (face: number, done: () => void) => void };
+type Scene = { rotation: number; markdown: boolean; model: number };
+type InteractiveScene = { kind: number; slot: Element; scene: Scene; refresh: () => void; rotate: (angle: number, settle: boolean) => void; grab: () => number };
 
 
 function mount(canvas: HTMLCanvasElement, kind: number, motion: MediaQueryList, scene: Scene) {
   const fallback = {
     refresh: () => {}, rotate: (angle: number) => { scene.rotation = angle; },
-    grab: () => scene.rotation, roll: (_face: number, done: () => void) => done(), dispose: () => {},
+    grab: () => scene.rotation, dispose: () => {},
   };
   const gl = canvas.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'low-power' });
   if (!gl) return fallback;
@@ -287,13 +268,11 @@ function mount(canvas: HTMLCanvasElement, kind: number, motion: MediaQueryList, 
   const rotation = gl.getUniformLocation(program, 'rotation');
   const hands = gl.getUniformLocation(program, 'hands');
   const watchLight = gl.getUniformLocation(program, 'watchLight');
-  const lens = gl.getUniformLocation(program, 'lensOffset');
-  const dieBasis = gl.getUniformLocation(program, 'dieBasis');
-  const dieLift = gl.getUniformLocation(program, 'dieLift');
-  if (kind === 3) gl.uniform3fv(gl.getUniformLocation(program, 'dieNormals[0]'), new Float32Array(diceNormals.flat()));
+  const readMode = gl.getUniformLocation(program, 'readMode');
+  const modelRotation = gl.getUniformLocation(program, 'modelRotation');
   gl.uniform1f(gl.getUniformLocation(program, 'kind'), kind);
 
-  let snapFrame = 0, rollFrame = 0;
+  let snapFrame = 0;
   let frame = 0, elapsed = 0, last: number | undefined;
   let hovered = false, focused = false, lightAngle = 0;
   const tile = canvas.parentElement!;
@@ -313,11 +292,8 @@ function mount(canvas: HTMLCanvasElement, kind: number, motion: MediaQueryList, 
       gl!.uniform3f(hands, ...watchHands(elapsed));
       gl!.uniform1f(watchLight, lightAngle);
     }
-    if (kind === 2) gl!.uniform1f(lens, scene.lens);
-    if (kind === 3) {
-      gl!.uniformMatrix3fv(dieBasis, false, flattenBasis(scene.basis));
-      gl!.uniform1f(dieLift, scene.lift);
-    }
+    if (kind === 2) gl!.uniform1f(readMode, Number(scene.markdown));
+    if (kind === 3) gl!.uniform1f(modelRotation, scene.model);
     gl!.drawArrays(gl!.TRIANGLES, 0, 3);
     if (!gl!.isContextLost()) canvas.dataset.rendered = '';
   }
@@ -374,27 +350,9 @@ function mount(canvas: HTMLCanvasElement, kind: number, motion: MediaQueryList, 
     }
     snapFrame = requestAnimationFrame(snap);
   }
-  function roll(face: number, done: () => void) {
-    cancelAnimationFrame(rollFrame);
-    const to=faceBasis(face), from=scene.basis;
-    if (motion.matches || gl!.isContextLost()) {
-      scene.basis=to; draw(); done(); return;
-    }
-    const start=performance.now();
-    function toss(now:number) {
-      const t=Math.min(1,(now-start)/620);
-      scene.lift=Math.sin(t*Math.PI)*.9;
-      scene.basis=diceTumble(from,to,t);
-      draw();
-      if(t<1)rollFrame=requestAnimationFrame(toss);
-      else done();
-    }
-    rollFrame=requestAnimationFrame(toss);
-  }
-  return { refresh: draw, rotate, roll, grab: () => { cancelAnimationFrame(snapFrame); return scene.rotation; }, dispose: () => {
+  return { refresh: draw, rotate, grab: () => { cancelAnimationFrame(snapFrame); return scene.rotation; }, dispose: () => {
     cancelAnimationFrame(frame);
     cancelAnimationFrame(snapFrame);
-    cancelAnimationFrame(rollFrame);
     resize.disconnect();
     tile.removeEventListener('pointerenter', enter);
     tile.removeEventListener('pointerleave', leave);
@@ -418,19 +376,19 @@ export function LandingShaders() {
     const cleanups = Array.from(document.querySelectorAll<HTMLCanvasElement>('.resource-showcase canvas'), (canvas) => {
       const tile = canvas.parentElement!;
       const kind = motifs.findIndex((value) => value === tile.dataset.motif);
-      const scene = { rotation: 0, lens: 0, basis: faceBasis(20), lift: 0 };
-      const { dispose, refresh, rotate, grab, roll } = mount(canvas, kind, motion, scene);
+      const scene = { rotation: 0, markdown: false, model: 0 };
+      const { dispose, refresh, rotate, grab } = mount(canvas, kind, motion, scene);
       const slot = tile.querySelector('.showcase-interaction-slot');
-      if (slot) scenes.push({ kind, slot, scene, refresh, rotate, grab, roll });
+      if (slot) scenes.push({ kind, slot, scene, refresh, rotate, grab });
       return dispose;
     });
     setInteractive(scenes);
     return () => cleanups.forEach((dispose) => dispose());
   }, []);
-  return interactive.map(({ kind, slot, scene, refresh, rotate, grab, roll }) => createPortal(kind === 0
+  return interactive.map(({ kind, slot, scene, refresh, rotate, grab }) => createPortal(kind === 0
     ? <ShowcaseWheel onChange={rotate} onGrab={grab} />
     : kind === 2
-      ? <ShowcaseLens onChange={(offset) => { scene.lens=offset; refresh(); }} />
-      : <ShowcaseDie roll={roll} />,
+      ? <ShowcaseReader onChange={(markdown) => { scene.markdown=markdown; refresh(); }} />
+      : <ShowcaseModel onChange={(angle)=>{scene.model=angle; refresh();}} />,
     slot, motifs[kind]));
 }
