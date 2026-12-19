@@ -1,4 +1,4 @@
-/* Backport the Islands outline-action fixes until Docs SDK ships them. */
+/* Backport Docs SDK’s documentation-control fixes until the next release. */
 @scope (html[data-docs-preset="default"] [data-docs-islands-shell]) {
   :is(.layout .outline, .islands-compact-outline)
     .outline-actions button[data-docs-copy-page]:not([hidden]) {
@@ -20,6 +20,10 @@
 
   .layout .outline .outline-actions button[data-docs-copy-page]:not([hidden]) {
     padding-inline-start: 7px;
+  }
+
+  [data-docs-presentation-links="buttons"] [data-docs-presentation-link]:is(:hover, :focus-visible) {
+    text-decoration: none;
   }
 
   .outline-page-actions a[target="_blank"] > svg {
