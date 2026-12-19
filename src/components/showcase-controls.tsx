@@ -2,10 +2,12 @@
 
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { bindDrag, dragThreshold } from '@ui-sdk/core';
-import { Slider, SliderControl, SliderThumb, SliderTrack } from '@ui-sdk/react/slider';
+import { Button } from '@ui-sdk/react/button';
+import { clampLens, maxLensOffset } from '../lib/showcase-objects';
+import type { CSSProperties } from 'react';
 
 import { angleDelta, rotationForTrack, settleToTrack, trackAt, tracks, trackStep } from '../lib/showcase-motion';
-export const initialLevels = [55, 74, 67, 43, 29, 49];
+
 
 export function ShowcaseWheel({ onChange, onGrab }: {
   onChange(rotation: number, settling: boolean): void;
@@ -81,19 +83,61 @@ export function ShowcaseWheel({ onChange, onGrab }: {
   </>;
 }
 
-export function ShowcaseFaders({ onChange }: { onChange(channel: number, value: number): void }) {
-  return <div className="showcase-faders" role="group" aria-label="Audio mixer faders">
-    {initialLevels.map((level, channel) => (
-      <Slider key={channel} defaultValue={level} min={0} max={100} step={1} orientation="vertical"
-        thumbAlignment="center" className="showcase-fader"
-        onValueChange={(value) => onChange(channel, value)}>
-        <SliderControl className="showcase-fader-control">
-          <SliderTrack className="showcase-fader-track">
-            <SliderThumb className="showcase-fader-thumb" aria-label={`Channel ${channel + 1} level`} />
-          </SliderTrack>
-        </SliderControl>
-        <span className="showcase-channel-label" aria-hidden="true">{String(channel + 1).padStart(2, '0')}</span>
-      </Slider>
-    ))}
-  </div>;
+export function ShowcaseLens({ onChange }: { onChange(offset: number): void }) {
+  const [offset, setOffset] = useState(0);
+  const current = useRef(0);
+  const stop = useRef<(() => void) | undefined>(undefined);
+  useEffect(() => () => stop.current?.(), []);
+  function position(value: number) {
+    const next = clampLens(value);
+    current.current = next;
+    setOffset(next);
+    onChange(next);
+  }
+  return <div className="showcase-lens-control" tabIndex={0} role="slider" aria-label="Glass lens position"
+    aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round((offset/maxLensOffset+1)*50)}
+    style={{ '--lens-offset': offset } as CSSProperties}
+    onPointerDown={(event) => {
+      if (event.button !== 0 || !event.isPrimary) return;
+      const el=event.currentTarget;
+      const tile=el.closest('.showcase-tile')!.getBoundingClientRect();
+      const unit=Math.min(tile.width,tile.height);
+      const from=current.current;
+      const start=event.clientX;
+      el.focus({preventScroll:true});
+      stop.current?.();
+      stop.current=bindDrag(el,event.nativeEvent,{
+        threshold:dragThreshold,cancelOnEscape:true,
+        onMove({ x }) { position(from+(x-start)/unit); },
+        onEnd(_event,canceled) { stop.current=undefined; if(canceled)position(from); },
+      });
+    }}
+    onKeyDown={(event) => {
+      let next=current.current;
+      switch(event.key){
+        case 'ArrowRight': next+=.024; break;
+        case 'ArrowLeft': next-=.024; break;
+        case 'Home': next=-maxLensOffset; break;
+        case 'End': next=maxLensOffset; break;
+        default: return;
+      }
+      event.preventDefault();
+      position(next);
+    }} />;
+}
+
+export function ShowcaseDie({ roll }: { roll(result: number, announce: () => void): void }) {
+  const [value,setValue]=useState(20);
+  const [rolling,setRolling]=useState(false);
+  return <>
+    <Button className="showcase-die-control" aria-label="Roll a twenty-sided die" aria-disabled={rolling} onClick={() => {
+      if (rolling) return;
+      const result=1+Math.floor(Math.random()*20);
+      setRolling(true);
+      roll(result,()=>{setValue(result);setRolling(false);});
+    }}>
+      <span className="showcase-die-fallback" aria-hidden="true">{value}</span>
+    </Button>
+    <output className="showcase-visually-hidden" aria-live="polite">{rolling ? 'Rolling' : `Result: ${value}`}</output>
+  </>;
 }

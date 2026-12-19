@@ -18,16 +18,14 @@ describe('Islands landing and catalogue dimensions', () => {
     expect(home).toContain('resource-showcase');
     expect(home.match(/<canvas /g)).toHaveLength(4);
     // Playable tiles reserve a sibling control slot; their details links never wrap the controls.
-    expect(home.match(/class="showcase-interaction-slot"/g)).toHaveLength(2);
+    expect(home.match(/class="showcase-interaction-slot"/g)).toHaveLength(3);
     expect(home).toContain('aria-label="View Clickwheel details"');
-    expect(home).toContain('aria-label="View audio/ui details"');
+    expect(home).toContain('aria-label="View Liquid Glass UI details"');
     expect(home.match(/class="showcase-detail-link"/g)).toHaveLength(4);
     expect(home.match(/<svg class="showcase-arrow"/g)).toHaveLength(4);
-    expect(home).toContain('aria-label="View Docs SDK details"');
-    expect(home).toContain('<small>Web</small><strong>Button</strong>');
-    expect(home).toContain('<small>Markdown</small><strong># Button</strong>');
+    expect(home).toContain('aria-label="View D20 Adventures details"');
     expect(home).not.toContain('href="/resources/vice-city-ui"');
-    for (const id of ['clickwheel', 'perpetual', 'audio-ui', 'docs-sdk-solid-site']) {
+    for (const id of ['clickwheel', 'perpetual', 'liquid-glass-ui', 'd20-adventures']) {
       expect(home).toContain(`href="/resources/${id}"`);
     }
   });
