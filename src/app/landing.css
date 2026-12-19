@@ -78,7 +78,7 @@ main[data-docs-islands-landing] .landing-composition .landing-link-primary {
 .showcase-caption small { font-size: clamp(0.68rem, 0.9vw, 0.9rem); color: #ffffffdc; }
 .showcase-tile:focus-visible { outline-offset: -5px !important; }
 
-.showcase-interactive {
+.showcase-interactive, .showcase-tile[data-motif="docs"] {
   container-type: size;
   --showcase-unit: calc(min(100cqw, 100cqh) + 2 * var(--showcase-padding));
 }
@@ -153,4 +153,59 @@ main[data-docs-islands-landing] .landing-composition .landing-link-primary {
 }
 .showcase-interactive:not(:has(canvas[data-rendered])) .showcase-fader-thumb {
   inline-size: 16px; block-size: 8px; background: #bcf7db; border-radius: 2px;
+}
+
+/* Real labels sit in the same coordinate system as the shader's three nodes. */
+.showcase-doc-model {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.doc-node {
+  position: absolute;
+  inset: calc(42% - var(--doc-y) * var(--showcase-unit))
+    auto auto calc(50% + var(--doc-x) * var(--showcase-unit));
+  translate: -50% -50%;
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: clamp(2px, .9cqi, 5px);
+  box-sizing: border-box;
+  inline-size: calc(.35 * var(--showcase-unit));
+  block-size: calc(var(--doc-height) * var(--showcase-unit));
+  padding-inline: calc(.032 * var(--showcase-unit));
+  border-radius: clamp(5px, 2cqi, 12px);
+  color: #f4edf9;
+}
+.doc-node small {
+  color: #d8c9e7;
+  font-size: clamp(8px, 3.2cqi, 11px);
+  font-weight: 520;
+  line-height: 1;
+  letter-spacing: .025em;
+}
+.doc-node strong {
+  font-size: clamp(11px, 4.7cqi, 19px);
+  font-weight: 620;
+  line-height: 1.05;
+}
+.doc-source { --doc-y: .186; --doc-x: 0; --doc-height: .16; }
+.doc-web { --doc-y: -.139; --doc-x: -.192; --doc-height: .184; }
+.doc-markdown { --doc-y: -.139; --doc-x: .192; --doc-height: .184; }
+.doc-source strong, .doc-markdown strong {
+  font-family: var(--docs-typography-mono, ui-monospace, monospace);
+  font-size: clamp(8px, 4.65cqi, 15px);
+  font-weight: 560;
+}
+.showcase-tile:not(:has(canvas[data-rendered])) .doc-node {
+  background: #3f3350;
+  box-shadow: inset 0 0 0 1px #b9a2d466;
+}
+.showcase-channel-label {
+  position: absolute;
+  inset: calc(100% + .018 * var(--showcase-unit)) 0 auto;
+  text-align: center;
+  color: #bacdc1;
+  font: 550 clamp(7px, 3.4cqi, 10px)/1 ui-monospace, monospace;
+  pointer-events: none;
 }

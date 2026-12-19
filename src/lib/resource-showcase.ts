@@ -3,7 +3,7 @@ import type { CatalogueEntry } from './catalogue';
 const studies = [
   { id: 'clickwheel', motif: 'wheel', detail: 'Drag the wheel · browse tracks' },
   { id: 'perpetual', motif: 'watch', detail: 'Timepiece and crown' },
-  { id: 'audio-ui', motif: 'audio', detail: 'Drag the faders · remix the levels' },
+  { id: 'audio-ui', motif: 'audio', detail: 'Six faders with live level meters' },
   { id: 'docs-sdk-solid-site', motif: 'docs', detail: 'One source, web and Markdown', title: 'Docs SDK' },
 ] as const;
 
@@ -21,8 +21,11 @@ export function resourceShowcase(hero: string, resources: readonly CatalogueEntr
     const caption = `<span class="showcase-caption"><strong>${escape(name)}</strong><small>${detail}</small></span>`;
     const arrow = '<svg class="showcase-arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4.25 11.75 11.75 4.25m-6.1 0h6.1v6.1" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     const details = `<a class="showcase-detail-link" aria-label="View ${escape(name)} details" href="/resources/${id}">${arrow}</a>`;
+    const model = motif === 'docs'
+      ? '<div class="showcase-doc-model" aria-hidden="true"><span class="doc-node doc-source"><small>Source</small><strong>Button.mdx</strong></span><span class="doc-node doc-web"><small>Web</small><strong>Button</strong></span><span class="doc-node doc-markdown"><small>Markdown</small><strong># Button</strong></span></div>'
+      : '';
     const interactive = motif === 'wheel' || motif === 'audio';
-    return `<div class="showcase-tile${interactive ? ' showcase-interactive' : ''}" data-motif="${motif}">${art}${caption}${details}${interactive ? '<div class="showcase-interaction-slot"></div>' : ''}</div>`;
+    return `<div class="showcase-tile${interactive ? ' showcase-interactive' : ''}" data-motif="${motif}">${art}${model}${caption}${details}${interactive ? '<div class="showcase-interaction-slot"></div>' : ''}</div>`;
   }).join('');
   return hero.replace(visual, `<div class="landing-art landing-island resource-showcase" aria-label="Featured resources">${tiles}</div>`);
 }

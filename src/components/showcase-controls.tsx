@@ -92,6 +92,7 @@ export function ShowcaseFaders({ onChange }: { onChange(channel: number, value: 
             <SliderThumb className="showcase-fader-thumb" aria-label={`Channel ${channel + 1} level`} />
           </SliderTrack>
         </SliderControl>
+        <span className="showcase-channel-label" aria-hidden="true">{String(channel + 1).padStart(2, '0')}</span>
       </Slider>
     ))}
   </div>;

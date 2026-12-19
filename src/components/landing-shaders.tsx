@@ -47,28 +47,18 @@ vec3 polishedHand(vec3 base, vec2 p, float angle, float reach, float tail, float
   bevel += .13*pow(max(0.,cos(angle-watchLight-.63)),12.);
   return mix(base,gold(bevel),silhouette);
 }
-vec2 paperAngle(vec2 p, float angle) {
-  float sinAngle = sin(angle), cosAngle = cos(angle);
-  return mat2(cosAngle,-sinAngle,sinAngle,cosAngle)*p;
+float segment(vec2 p, vec2 a, vec2 b) {
+  vec2 path=b-a;
+  return length(p-a-path*clamp(dot(p-a,path)/dot(path,path),0.,1.));
 }
-vec3 paper(vec3 base, vec2 p, vec2 extent, vec3 tint, float alpha) {
-  float silhouette = roundedBox(p,extent,.023);
-  base *= 1.-.30*exp(-max(0.,roundedBox(p+vec2(-.014,.018),extent,.027))*37.);
-  float glaze = exp(-12.*abs(p.y-p.x*.66-.114));
-  vec3 surface = tint*(.72+.22*smoothstep(-.21,.20,p.y)) + glaze*vec3(.076,.068,.083);
-  vec3 c = mix(base,surface,disk(silhouette)*alpha);
-  return mix(c,tint+vec3(.27,.24,.30),ink(silhouette,.0014)*(.27+.30*glaze));
-}
-float rule(vec2 p, vec2 center, float width, float weight) {
-  return disk(roundedBox(p-center,vec2(width*.5,weight),weight*.89));
-}
-float paperCode(vec2 p) {
-  float down = rule(paperAngle(p+vec2(.019,.010),-.68),vec2(0.,0.),.028,.002);
-  float up = rule(paperAngle(p+vec2(.019,-.010),.68),vec2(0.,0.),.028,.002);
-  float left = max(up,down);
-  down = rule(paperAngle(p-vec2(.019,.010),-.68),vec2(0.,0.),.028,.002);
-  up = rule(paperAngle(p-vec2(.019,-.010),.68),vec2(0.,0.),.028,.002);
-  return max(left,max(up,down));
+vec3 documentPlate(vec3 base, vec2 p, vec2 extent, vec3 low, vec3 high) {
+  float signedSurface=roundedBox(p,extent,.022);
+  float shadow=roundedBox(p+vec2(-.007,.014),extent,.022);
+  base *= 1.-.30*exp(-max(0.,shadow)*49.);
+  float glaze=smoothstep(-extent.y,extent.y,p.y);
+  vec3 face=mix(low,high,glaze);
+  vec3 c=mix(base,face,disk(signedSurface));
+  return mix(c,mix(high,vec3(.82,.73,.91),.55),ink(signedSurface,.0005)*(.32+glaze*.38));
 }
 void main() {
   vec2 uv = gl_FragCoord.xy / size;
@@ -146,68 +136,65 @@ void main() {
     float crystal = exp(-squared((p.y-p.x*.62-.14)/.047))*disk(r-.258);
     c += vec3(.055,.047,.033)*crystal;
   } else if (kind < 2.5) {
-    c = mix(vec3(.025,.075,.063),vec3(.13,.31,.24),light);
-    float col = clamp(floor((p.x+.32)/.105), 0., 5.);
+    // Brushed chassis, inset fader rails and peak-style level ladders.
+    float bloom = exp(-3.7*length((uv-vec2(.53,.78))*vec2(1.,.83)));
+    c = mix(vec3(.036,.049,.043),vec3(.19,.29,.22),bloom);
+    vec2 chassis = p - vec2(0.,-.016);
+    float rim = roundedBox(chassis,vec2(.386,.343),.043);
+    float rimShadow = roundedBox(chassis+vec2(-.008,.019),vec2(.392,.346),.043);
+    c *= 1.-.56*exp(-max(0.,rimShadow)*42.);
+    float brush = .017*cos(p.y*1800.) + .009*cos(p.y*3430.);
+    float panelLight = smoothstep(-.35,.32,chassis.y);
+    vec3 plate = mix(vec3(.047,.069,.057),vec3(.15,.21,.163),panelLight)+brush*.35;
+    c = mix(c,plate,disk(rim));
+    c = mix(c,mix(vec3(.16,.23,.178),vec3(.49,.61,.49),panelLight),ink(rim,.0016)*.88);
+    c = mix(c,vec3(.023,.035,.029),ink(roundedBox(chassis,vec2(.374,.329),.033),.0013)*.72);
+    float col = clamp(floor((p.x+.315)/.105), 0., 5.);
     float x = p.x+.2625-col*.105;
     float level = 0.;
-    for (int i=0; i<6; i++) {
-      if (abs(float(i)-col)<.1) level = levels[i];
-    }
+    for (int i=0; i<6; i++) if (abs(float(i)-col)<.1) level=levels[i];
     float y = (level-.5)*.51;
-    c += vec3(.24,.52,.40)*disk(box(vec2(x,p.y),vec2(.002,.255)));
-    c += vec3(.22,.63,.43)*disk(box(vec2(x,p.y-(y-.255)*.5),vec2(.003,(y+.255)*.5)));
-    c += vec3(.56,.94,.72)*disk(box(vec2(x,p.y-y),vec2(.033,.018)));
-    float dots = length(fract((p+vec2(.017,.019))*32.)-.5);
-    c += vec3(.13,.23,.17)*(1.-smoothstep(.08,.15,dots));
-  } else {
-    // One authored document, two projections: a browser page and Markdown.
-    vec3 halo = vec3(.29,.22,.42)*exp(-3.4*length(p-vec2(-.07,.065)));
-    c = vec3(.073,.060,.102)+halo;
-    float seam = .42*sin(time*.7);
-    vec2 web = paperAngle(p-vec2(-.118,.044+seam*.015),-.14-seam*.055);
-    vec2 md = paperAngle(p-vec2(.139,-.032-seam*.008),.13+seam*.048);
-    vec2 webSize = vec2(.193,.208);
-    vec2 mdSize = vec2(.156,.192);
-    c = paper(c,web,webSize,vec3(.32,.285,.43),.99);
-    float webMask = disk(roundedBox(web,webSize-vec2(.013),.019));
-    float toolbar = rule(web,vec2(0.,.149),.337,.002);
-    c = mix(c,vec3(.67,.61,.79),toolbar*webMask*.45);
-    float pips = max(disk(length(web-vec2(-.148,.174))-.006),
-      max(disk(length(web-vec2(-.129,.174))-.006),disk(length(web-vec2(-.110,.174))-.006)));
-    c = mix(c,vec3(.91,.83,.96),pips*.71);
-    float rail = disk(roundedBox(web-vec2(-.120,-.016),vec2(.054,.145),.009));
-    c = mix(c,vec3(.23,.205,.33),rail*.84);
-    float panel = disk(roundedBox(web-vec2(.067,-.016),vec2(.102,.145),.011));
-    c = mix(c,vec3(.54,.47,.68),panel*.52);
-    float w0 = rule(web,vec2(.019,.080),.087,.012);
-    float w1 = rule(web,vec2(.044,.033),.14,.0045);
-    float w2 = rule(web,vec2(.023,.011),.094,.0045);
-    float w3 = rule(web,vec2(-.125,.091),.067,.004);
-    float w4 = rule(web,vec2(-.130,.062),.055,.003);
-    c = mix(c,vec3(.93,.87,1.),max(w0,max(w1,max(w2,max(w3,w4))))*.88);
-    float preview = disk(roundedBox(web-vec2(.050,-.072),vec2(.072,.041),.010));
-    c = mix(c,vec3(.29,.24,.42),preview*.86);
-    c = mix(c,vec3(.89,.74,1.),paperCode(web-vec2(.050,-.072))*.94);
 
-    c = paper(c,md,mdSize,vec3(.19,.156,.29),.99);
-    float header = rule(md,vec2(-.045,.119),.132,.007);
-    float mdBadge = disk(roundedBox(md-vec2(.089,.119),vec2(.034,.023),.009));
-    c = mix(c,vec3(.37,.29,.55),mdBadge);
-    c = mix(c,vec3(.87,.76,1.),paperCode(md-vec2(.089,.119)));
-    float divider = rule(md,vec2(0.,.078),.239,.0015);
-    c = mix(c,vec3(.50,.42,.69),divider*.54);
-    float h = rule(md,vec2(-.042,.044),.144,.008);
-    c = mix(c,vec3(.94,.84,1.),max(header,h)*.91);
-    float m1 = rule(md,vec2(-.037,.010),.158,.004);
-    float m2 = rule(md,vec2(-.048,-.010),.137,.004);
-    float m3 = rule(md,vec2(-.027,-.043),.177,.004);
-    float m4 = rule(md,vec2(-.052,-.062),.126,.004);
-    c = mix(c,vec3(.71,.63,.92),max(max(m1,m2),max(m3,m4))*.72);
-    float codeBlock = disk(roundedBox(md-vec2(-.011,-.118),vec2(.103,.033),.009));
-    c = mix(c,vec3(.32,.255,.49),codeBlock*.91);
-    float lineA = rule(md,vec2(-.050,-.110),.083,.003);
-    float lineB = rule(md,vec2(-.054,-.126),.074,.003);
-    c = mix(c,vec3(.73,.66,.95),max(lineA,lineB)*.76);
+    // Scale graduations and a separate, segmented visual meter per channel.
+    float ticks = step(.81,cos((p.y+.255)*123.2))*disk(box(vec2(x+.024,p.y),vec2(.006,.254)));
+    c += vec3(.22,.32,.26)*ticks*.77;
+    float meterPos=clamp((p.y+.255)/.51,0.,1.);
+    float led=step(.26,fract(meterPos*17.))*disk(box(vec2(x-.036,p.y),vec2(.0058,.255)));
+    float lit=step(meterPos,level);
+    vec3 ledColor=mix(vec3(.48,.88,.64),vec3(.98,.66,.27),smoothstep(.72,.94,meterPos));
+    c += led*mix(vec3(.105,.15,.111),ledColor,lit)*.83;
+
+    float rail=roundedBox(vec2(x,p.y),vec2(.009,.263),.007);
+    c=mix(c,vec3(.027,.042,.033),disk(rail));
+    c=mix(c,vec3(.32,.40,.34),ink(rail,.0011)*.52);
+    float travel = disk(box(vec2(x,p.y-(y-.255)*.5),vec2(.0024,(y+.255)*.5)));
+    c+=vec3(.23,.47,.32)*travel;
+    vec2 cap=vec2(x,p.y-y);
+    float capShadow=roundedBox(cap+vec2(-.002,.007),vec2(.026,.018),.006);
+    c*=1.-.65*disk(capShadow);
+    float capEdge=roundedBox(cap,vec2(.027,.018),.005);
+    vec3 capMetal=mix(vec3(.16,.23,.18),vec3(.74,.82,.75),smoothstep(-.018,.018,cap.y));
+    c=mix(c,capMetal+brush*.75,disk(capEdge));
+    c=mix(c,vec3(.76,.93,.82),ink(capEdge,.0009)*smoothstep(-.008,.018,cap.y)*.71);
+    c=mix(c,vec3(.09,.14,.11),disk(box(cap,vec2(.020,.0014)))*.86);  } else {
+    // Real labels on three shader plates; a split path animates the publication.
+    vec3 halo=vec3(.32,.24,.45)*exp(-4.2*length((p-vec2(0.,.12))*vec2(.93,1.12)));
+    c=vec3(.071,.058,.096)+halo;
+    float link=segment(p,vec2(0.,.117),vec2(0.,.016));
+    link=min(link,segment(p,vec2(-.192,.016),vec2(.192,.016)));
+    link=min(link,segment(p,vec2(-.192,.016),vec2(-.192,-.056)));
+    link=min(link,segment(p,vec2(.192,.016),vec2(.192,-.056)));
+    c+=vec3(.24,.15,.40)*exp(-link*42.)*.68;
+    c=mix(c,vec3(.64,.48,.84),disk(link-.0028)*.86);
+    float progress=fract(time*.70);
+    float tx=max(0.,progress-.30)/.57*.192;
+    float ty=progress<.30 ? mix(.116,.016,progress/.30) : .016;
+    if(progress>.87) { tx=.192; ty=mix(.016,-.054,(progress-.87)/.13); }
+    float signal=length(vec2(abs(p.x)-tx,p.y-ty));
+    c+=vec3(.63,.43,.95)*exp(-signal*101.)*.94;
+    c=documentPlate(c,p-vec2(0.,.186),vec2(.175,.08),vec3(.25,.185,.355),vec3(.43,.31,.57));
+    c=documentPlate(c,p-vec2(-.192,-.139),vec2(.175,.092),vec3(.20,.155,.277),vec3(.35,.27,.47));
+    c=documentPlate(c,p-vec2(.192,-.139),vec2(.175,.092),vec3(.19,.14,.267),vec3(.31,.23,.43));
   }
   gl_FragColor = vec4(clamp(c + grain,0.,1.),1.);
 }
