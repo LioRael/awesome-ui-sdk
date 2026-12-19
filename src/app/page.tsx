@@ -1,6 +1,7 @@
 import { renderLandingHero } from '@docs-sdk-dev/site/landing';
 import '@docs-sdk-dev/site/landing.css';
 import './landing.css';
+import { readShowcaseProjections } from '../lib/showcase-projections';
 import { resources } from '../lib/resource-content';
 import { resourceShowcase } from '../lib/resource-showcase';
 import { LandingShaders } from '../components/landing-shaders';
@@ -19,12 +20,13 @@ const hero = renderLandingHero({
   ],
 });
 
-export default function HomePage() {
+export default async function HomePage() {
+  const projections = await readShowcaseProjections();
   return (
     <main data-docs-islands-landing="">
       <script dangerouslySetInnerHTML={{ __html: legacyCatalogue }} />
       <div className="landing-hero-slot" dangerouslySetInnerHTML={{ __html: resourceShowcase(hero, resources) }} />
-      <LandingShaders />
+      <LandingShaders projections={projections} />
     </main>
   );
 }

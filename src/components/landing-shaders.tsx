@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { turn, watchHands } from '../lib/showcase-motion';
+import type { ShowcaseProjections } from '../lib/showcase-reader';
 import { ShowcaseModel, ShowcaseReader, ShowcaseWheel } from './showcase-controls';
 
 const motifs = ['wheel', 'watch', 'reader', 'map'] as const;
@@ -22,7 +23,7 @@ uniform vec2 size;
 uniform float kind, time, rotation;
 uniform vec3 hands;
 uniform float watchLight;
-uniform float readMode, modelRotation;
+uniform float modelProgress;
 #define PI 3.14159265
 float ink(float d, float w) { return 1. - smoothstep(w, w + .006, abs(d)); }
 float disk(float d) { return 1. - smoothstep(0., .006, d); }
@@ -48,27 +49,10 @@ vec3 polishedHand(vec3 base, vec2 p, float angle, float reach, float tail, float
   return mix(base,gold(bevel),silhouette);
 }
 vec3 reader(vec2 p) {
-  float studio=exp(-length((p-vec2(-.19,.19))*vec2(1.1,.92))*3.7);
-  vec3 c=mix(vec3(.061,.076,.103),vec3(.24,.29,.37),studio);
-  vec2 shell=p+vec2(0.,-.006);
-  float body=roundedBox(shell,vec2(.313,.306),.057);
-  float shadow=roundedBox(shell+vec2(-.01,.024),vec2(.317,.309),.058);
-  c*=1.-.60*exp(-max(0.,shadow)*38.);
-  float grain=.016*cos(shell.y*1900.)+.007*cos(shell.y*3400.);
-  float foilBand=exp(-squared((shell.y+shell.x*.66-.173)/.085));
-  vec3 rim=mix(vec3(.29,.35,.46),vec3(.83,.86,.94),.42+.48*smoothstep(-.28,.30,shell.y))+grain;
-  c=mix(c,rim,disk(body));
-  c=mix(c,vec3(.93,.95,1.),ink(body,.0008)*(.3+.4*foilBand));
-  float bezel=roundedBox(shell,vec2(.301,.293),.047);
-  c=mix(c,mix(vec3(.105,.13,.18),vec3(.245,.29,.37),foilBand),disk(bezel));
-  float screen=roundedBox(p-vec2(0.,.068),vec2(.267,.200),.019);
-  c=mix(c,vec3(.049,.071,.106),ink(screen,.003)*.82);
-  vec3 web=mix(vec3(.77,.81,.86),vec3(.91,.93,.95),smoothstep(-.12,.26,p.y));
-  vec3 markdown=mix(vec3(.095,.126,.171),vec3(.179,.226,.29),smoothstep(-.12,.26,p.y));
-  c=mix(c,mix(web,markdown,readMode),disk(screen));
-  float line=ink(roundedBox(shell,vec2(.296,.288),.044),.001);
-  c+=vec3(.16,.21,.29)*line*foilBand*.67;
-  return c;
+  float glow=exp(-3.2*length((p-vec2(0.,.28))*vec2(.86,1.35)));
+  vec3 c=mix(vec3(.056,.069,.091),vec3(.19,.235,.32),glow);
+  float halo=exp(-max(0.,roundedBox(p+vec2(0.,.016),vec2(.355,.272),.032))*18.);
+  return c+vec3(.020,.028,.047)*halo;
 }
 vec2 rotateMap(vec2 p,float a) {
   return vec2(cos(a)*p.x-sin(a)*p.y,sin(a)*p.x+cos(a)*p.y);
@@ -95,10 +79,13 @@ vec3 levelModel(vec2 p) {
   float key=exp(-3.5*length((p-vec2(-.18,.16))*vec2(1.,1.21)));
   vec3 c=mix(vec3(.073,.051,.05),vec3(.279,.204,.153),key);
   c*=1.-.45*exp(-7.*length((p-vec2(.026,-.08))*vec2(.91,1.4)));
-  vec3 rd=vec3(.0001,.73,-.68345);
-  vec3 ro=-rd*1.12+vec3(p.x,p.y*.68345,p.y*.73);
-  ro.xy=rotateMap(ro.xy,-.32+modelRotation);
-  rd.xy=rotateMap(rd.xy,-.32+modelRotation);
+  float pitch=mix(.055,.84,modelProgress);
+  float horizontal=sin(pitch),vertical=cos(pitch),lift=mix(.072,1.,modelProgress);
+  vec3 rd=vec3(.0001,horizontal,-vertical);
+  vec3 ro=-rd*1.12+vec3(p.x,p.y*vertical,p.y*horizontal);
+  ro.xy=rotateMap(ro.xy,-.13-.28*modelProgress);
+  rd.xy=rotateMap(rd.xy,-.13-.28*modelProgress);
+  ro.z/=lift;rd.z/=lift;
   float hit=3.,mat=0.;
   vec3 n=vec3(0.,0.,1.);
   slab(ro,rd,vec3(0.,0.,-.095),vec3(.299,.257,.032),1.,hit,n,mat);
@@ -120,22 +107,25 @@ vec3 levelModel(vec2 p) {
   slab(ro,rd,vec3(-.088,-.222,.013),vec3(.072,.012,.029),4.,hit,n,mat);
   if (mat==0.)return c;
   vec3 point=ro+rd*hit;
+  float plan=1.-smoothstep(.08,.62,modelProgress);
+  float blueprintLine=min(abs(fract(point.x*46.+.5)-.5),abs(fract(point.y*46.+.5)-.5));
+  vec3 blueprintBase=vec3(.065,.163,.208)+vec3(.115,.23,.29)*(1.-smoothstep(.012,.095,blueprintLine));
   vec3 sun=normalize(vec3(-.45,-.53,.73));
   float diffuse=.34+.66*max(0.,dot(n,sun));
   if(mat<1.5){
     float stripes=.020*cos(point.z*2400.);
-    return mix(vec3(.20,.13,.11),vec3(.58,.40,.30),diffuse)+stripes;
+    return mix(mix(vec3(.20,.13,.11),vec3(.58,.40,.30),diffuse)+stripes,blueprintBase*.64,plan);
   }
-  if(mat<2.5) return vec3(.13,.105,.098)*diffuse;
+  if(mat<2.5) return mix(vec3(.13,.105,.098)*diffuse,blueprintBase*.88,plan);
   if(mat<3.5) {
     float grid=min(abs(fract(point.x*46.+.5)-.5),abs(fract(point.y*46.+.5)-.5));
     float track=min(line2(point.xy,vec2(-.109,.064),vec2(-.109,-.046)),line2(point.xy,vec2(-.109,-.046),vec2(.092,-.046)));
     track=min(track,line2(point.xy,vec2(.092,-.046),vec2(.14,.126)));
     vec3 basalt=vec3(.32,.256,.193)*diffuse+vec3(.043,.033,.021)*(1.-smoothstep(.01,.11,grid));
-    return mix(basalt,vec3(.77,.73,.42),disk(track-.0022)*smoothstep(.85,1.,n.z));
+    return mix(mix(basalt,blueprintBase,plan),mix(vec3(.77,.73,.42),vec3(.49,.88,.93),plan),disk(track-.0022)*smoothstep(.85,1.,n.z));
   }
   float shimmer=.012*cos(point.x*430.+point.z*650.);
-  return mix(vec3(.39,.25,.176),vec3(.84,.72,.55),diffuse)+shimmer;
+  return mix(mix(vec3(.39,.25,.176),vec3(.84,.72,.55),diffuse)+shimmer,vec3(.57,.84,.93),plan);
 }
 void main() {
   vec2 uv = gl_FragCoord.xy / size;
@@ -231,7 +221,7 @@ function shader(gl: WebGLRenderingContext, type: number, source: string) {
   return null;
 }
 
-type Scene = { rotation: number; markdown: boolean; model: number };
+type Scene = { rotation: number; model: number };
 type InteractiveScene = { kind: number; slot: Element; scene: Scene; refresh: () => void; rotate: (angle: number, settle: boolean) => void; grab: () => number };
 
 
@@ -268,8 +258,7 @@ function mount(canvas: HTMLCanvasElement, kind: number, motion: MediaQueryList, 
   const rotation = gl.getUniformLocation(program, 'rotation');
   const hands = gl.getUniformLocation(program, 'hands');
   const watchLight = gl.getUniformLocation(program, 'watchLight');
-  const readMode = gl.getUniformLocation(program, 'readMode');
-  const modelRotation = gl.getUniformLocation(program, 'modelRotation');
+  const modelProgress = gl.getUniformLocation(program, 'modelProgress');
   gl.uniform1f(gl.getUniformLocation(program, 'kind'), kind);
 
   let snapFrame = 0;
@@ -292,8 +281,7 @@ function mount(canvas: HTMLCanvasElement, kind: number, motion: MediaQueryList, 
       gl!.uniform3f(hands, ...watchHands(elapsed));
       gl!.uniform1f(watchLight, lightAngle);
     }
-    if (kind === 2) gl!.uniform1f(readMode, Number(scene.markdown));
-    if (kind === 3) gl!.uniform1f(modelRotation, scene.model);
+    if (kind === 3) gl!.uniform1f(modelProgress, scene.model);
     gl!.drawArrays(gl!.TRIANGLES, 0, 3);
     if (!gl!.isContextLost()) canvas.dataset.rendered = '';
   }
@@ -368,7 +356,7 @@ function mount(canvas: HTMLCanvasElement, kind: number, motion: MediaQueryList, 
   } };
 }
 
-export function LandingShaders() {
+export function LandingShaders({ projections }: { projections: ShowcaseProjections }) {
   const [interactive, setInteractive] = useState<InteractiveScene[]>([]);
   useEffect(() => {
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -376,7 +364,7 @@ export function LandingShaders() {
     const cleanups = Array.from(document.querySelectorAll<HTMLCanvasElement>('.resource-showcase canvas'), (canvas) => {
       const tile = canvas.parentElement!;
       const kind = motifs.findIndex((value) => value === tile.dataset.motif);
-      const scene = { rotation: 0, markdown: false, model: 0 };
+      const scene = { rotation: 0, model: .68 };
       const { dispose, refresh, rotate, grab } = mount(canvas, kind, motion, scene);
       const slot = tile.querySelector('.showcase-interaction-slot');
       if (slot) scenes.push({ kind, slot, scene, refresh, rotate, grab });
@@ -388,7 +376,7 @@ export function LandingShaders() {
   return interactive.map(({ kind, slot, scene, refresh, rotate, grab }) => createPortal(kind === 0
     ? <ShowcaseWheel onChange={rotate} onGrab={grab} />
     : kind === 2
-      ? <ShowcaseReader onChange={(markdown) => { scene.markdown=markdown; refresh(); }} />
+      ? <ShowcaseReader projections={projections} />
       : <ShowcaseModel onChange={(angle)=>{scene.model=angle; refresh();}} />,
     slot, motifs[kind]));
 }

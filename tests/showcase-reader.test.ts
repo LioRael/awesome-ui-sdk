@@ -1,9 +1,10 @@
 import { it, expect } from 'vitest';
-import { readerDocument, readerMarkdown } from '../src/lib/showcase-reader';
+import { parseProjection } from '../src/lib/showcase-reader';
 
-it('projects the same title, description and code into the reader Markdown', () => {
-  const projection = readerMarkdown();
-  expect(projection.startsWith('# ' + readerDocument.title + '\n')).toBe(true);
-  expect(projection).toContain(readerDocument.description);
-  expect(projection).toContain('```tsx\n' + readerDocument.code + '\n```');
+it('presents code and Markdown from one Docs SDK projection', () => {
+  const markdown = '# Counter\n\nA button that increments a local value.\n\n```tsx\nconst [count, setCount] = createSignal(0)\n```';
+  const output = parseProjection(markdown);
+  expect(output.title).toBe('Counter');
+  expect(output.code).toContain('createSignal');
+  expect(output.markdown).toBe(markdown);
 });
