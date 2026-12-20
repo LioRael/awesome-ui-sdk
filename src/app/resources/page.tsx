@@ -1,7 +1,5 @@
 import { notFound } from 'next/navigation';
 import { Cards } from '@docs-sdk-dev/react/content';
-import './catalogue.css';
-import { CatalogueDimensions } from '../../components/catalogue-dimensions';
 import { DocsSitePage } from '../../components/docs-page';
 import { resourceDocs } from '../../lib/resource-docs';
 import { resources } from '../../lib/resource-content';
@@ -26,7 +24,7 @@ export default async function RegistryPage({ searchParams }: Props) {
   const framework = frameworkFilters.find(({ id }) => id === params.framework)?.id ?? 'all';
   const filtered = Boolean(query || category !== 'all' || framework !== 'all');
   const matching = filtered ? filterResources(resources, query, category, framework) : resources;
-  return <DocsSitePage page={{
+  return <DocsSitePage dimensions={{ category, framework }} page={{
     ...page,
     outline: filtered ? [] : page.outline,
     document: {
@@ -38,7 +36,6 @@ export default async function RegistryPage({ searchParams }: Props) {
     },
     native: {
       default: ({ children }) => <>
-        <CatalogueDimensions current={{ category, framework }} />
         {!filtered ? children : matching.length > 0
           ? <Cards.Root>
             {matching.map((entry) => <Cards.Item key={entry.id}>
