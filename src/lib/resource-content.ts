@@ -1,3 +1,4 @@
-import { readCatalogue } from './catalogue';
+import catalogue from '../../.docs-sdk/registry.json';
+import type { CatalogueEntry } from './catalogue';
 
-export const resources = readCatalogue();
+export const resources = catalogue as CatalogueEntry[];

@@ -1,0 +1,40 @@
+import Link from 'next/link';
+import { SearchDialog } from '@docs-sdk-dev/react/client';
+import { pageActionsTheme } from '@docs-sdk-dev/react/page-actions';
+import '@docs-sdk-dev/react/page-actions.css';
+import { DocsPage, type PresentedPage } from '@docs-sdk-dev/react/server';
+import { composeThemes, defineTheme } from '@docs-sdk-dev/react/theme';
+import { CatalogueDimensions } from './catalogue-dimensions';
+import './catalogue-dimensions.css';
+
+const readerActions = pageActionsTheme({
+  markdown: (route) => route.startsWith('/resources') ? '/api/markdown' + route.replace(/\/$/, '') : undefined,
+  targets: ['copy', 'markdown'],
+  placement: 'outline',
+});
+
+type Selection = Parameters<typeof CatalogueDimensions>[0]['current'];
+
+export function DocsSitePage({ page, dimensions }: { page: PresentedPage; dimensions?: Selection }) {
+  const theme = composeThemes(readerActions, defineTheme({
+    slots: {
+      'header.navigation': null,
+      'navigation.filters': () => <CatalogueDimensions current={dimensions} />,
+      'navigation.drawer': () => (
+        <div className="docs-navigation-filters" data-docs-nav="drawer-filters">
+          <CatalogueDimensions current={dimensions} />
+        </div>
+      ),
+    },
+  }));
+  return (
+    <DocsPage
+      page={page}
+      appearance="outline"
+      theme={theme}
+      siteTitle="Awesome UI SDK"
+      link={(props) => <Link {...props} />}
+      search={<SearchDialog endpoint="/api/search" />}
+    />
+  );
+}

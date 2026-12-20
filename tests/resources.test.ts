@@ -1,6 +1,8 @@
 import { expect, test } from 'vitest';
 import { categories, filterResources, parseResources } from '../src/lib/resources';
-import { resources } from '../src/lib/resource-content';
+import { readCatalogue } from '../src/lib/catalogue';
+
+const resources = readCatalogue();
 
 test('the collection includes the supplied ecosystem projects once, with valid links', () => {
   expect(resources.length).toBeGreaterThan(0);

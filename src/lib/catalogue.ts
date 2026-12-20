@@ -1,7 +1,8 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from 'yaml';
-import { categories, frameworks, type Resource } from './resources.ts';
+import { categories, frameworks, groupResources, supportedFrameworks, type Resource } from './resources.ts';
+import { markdownText } from './resource-markdown.ts';
 
 export type CatalogueEntry = Resource & { id: string };
 const categoryOrder = ['official', ...categories.map(({ id }) => id).filter((id) => id !== 'official')];
@@ -75,4 +76,26 @@ export function generateReadme(readme: string, entries: CatalogueEntry[]) {
     sections.push(`## ${heading}\n\n${rows.join('\n')}`);
   }
   return readme.slice(0, a + begin.length) + '\n\n' + sections.join('\n\n') + '\n\n' + readme.slice(b);
+}
+
+/** Publish the same one-file-per-resource catalogue as a native editorial index. */
+export function generateRegistryIndex(entries: CatalogueEntry[]) {
+  const sections = groupResources(entries).map(({ category: group, entries: groupEntries }) => {
+    const rows = groupEntries.map((entry) => {
+      const names = supportedFrameworks(entry).map(({ label }) => label);
+      const suffix = names.length ? ` · ${names.map(markdownText).join(' / ')}` : '';
+      return `- [${markdownText(entry.name)}](/resources/${entry.id})${suffix}. ${markdownText(entry.description)}`;
+    });
+    return `## ${group.heading} [#${group.id}]\n\n${rows.join('\n')}`;
+  });
+  return [
+    '---',
+    'title: Resources',
+    'description: Libraries, adapters, tools, documentation, and showcases built with Vercel’s UI SDK.',
+    '---',
+    '',
+    `Browse all ${entries.length} resources. Filter by category or framework, or open a project to see its links and supported frameworks.`,
+    '',
+    ...sections.flatMap((section) => [section, '']),
+  ].join('\n');
 }

@@ -23,6 +23,6 @@ globalThis.ResizeObserver ??= class {
 afterEach(() => {
   cleanup();
   history.replaceState(null, '', '/');
-  document.documentElement.dataset.theme = 'light';
+  delete document.documentElement.dataset.docsTheme;
   localStorage.clear();
 });

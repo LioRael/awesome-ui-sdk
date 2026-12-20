@@ -8,3 +8,6 @@ output/
 *.tsbuildinfo
 
 .docs-sdk/
+
+# Generated native catalogue index (sources are individual resource entries).
+/content/pages/resources/index.mdx

@@ -1,8 +1,9 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
-import '@fontsource-variable/geist';
-import './globals.css';
-import { AgentBridge } from '../components/agent-bridge';
+import '@docs-sdk-dev/next/styles.css';
+import { appearanceScript } from '@docs-sdk-dev/react/theme';
+import { themeTokenStyles } from '@docs-sdk-dev/core/theme/css';
+import { resolveTheme } from '@docs-sdk-dev/core/theme';
 import { siteDescription, siteTitle, siteUrl } from '../lib/site';
 
 export const metadata: Metadata = {
@@ -24,18 +25,21 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f5f2e8' },
-    { media: '(prefers-color-scheme: dark)', color: '#1d1e1c' },
+    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
+    { media: '(prefers-color-scheme: dark)', color: '#171717' },
   ],
 };
 
-const themeScript = `let savedTheme;try{savedTheme=localStorage.getItem('awesome-ui-sdk-theme')}catch{}document.documentElement.dataset.theme=savedTheme==='dark'||(!savedTheme&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';`;
+const migrateAppearance = `try{const storage=localStorage,previous=storage.getItem('awesome-ui-sdk-theme');if(!storage.getItem('docs-sdk:appearance')&&(previous==='dark'||previous==='light'))storage.setItem('docs-sdk:appearance',previous)}catch{}`;
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <head><script dangerouslySetInnerHTML={{ __html: themeScript }} /></head>
-      <body>{children}<AgentBridge /></body>
+    <html lang="en" data-docs-preset="default" data-docs-renderer="react" data-docs-theme-scope="" data-docs-site-root="" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: migrateAppearance + appearanceScript }} />
+        <style>{themeTokenStyles(resolveTheme())}</style>
+      </head>
+      <body>{children}</body>
     </html>
   );
 }

@@ -1,0 +1,333 @@
+main[data-docs-islands-landing] {
+  min-block-size: 100svh;
+  /* The standalone landing is outside the themed docs shell. Its palette still
+     needs a color scheme when the saved appearance is System (no root attribute). */
+  color-scheme: light dark;
+  --docs-landing-title-size: clamp(34px, 12.5cqw, 144px);
+  --docs-shape-panel-radius: 14px;
+  --docs-landing-art-height: 340px;
+
+  /* Keep the stock Mark composition; give this catalogue its own palette. */
+  --landing-background: light-dark(#fff, #141414);
+  --landing-inset: light-dark(#e8e8e8, #282828);
+  --docs-landing-surface: light-dark(#f3f3f3, #242424);
+  --docs-landing-accent: light-dark(#282828, #f0f0f0);
+  --docs-landing-text: light-dark(#535353, #bfbfbf);
+  --docs-landing-back: #c0c7d0;
+  --docs-landing-middle: #8997ac;
+  --docs-landing-tile: linear-gradient(150deg, #728298 2%, #52637b 55%, #3b495e 100%);
+  --docs-landing-action: light-dark(#42536c, #b6c2d4);
+  --docs-landing-action-hover: light-dark(#35455d, #c6d0df);
+  --docs-color-focus: light-dark(#555, #c7c7c7);
+  --docs-landing-on-action: light-dark(#fff, #1d2633);
+}
+
+html[data-docs-theme="light"] main[data-docs-islands-landing] {
+  color-scheme: light;
+}
+
+html[data-docs-theme="dark"] main[data-docs-islands-landing] {
+  color-scheme: dark;
+}
+
+/* Mark's stock shadows use green; leave the hue to the mark and primary action. */
+main[data-docs-islands-landing] .landing-center .landing-emblem::before,
+main[data-docs-islands-landing] .landing-center .landing-emblem::after,
+main[data-docs-islands-landing] .landing-center .landing-emblem span {
+  box-shadow: inset 0 1px 1px #fff4, inset 0 -2px 3px #1116,
+    0 0 0 0.6px #2226, 0 3px 5px #2222, 0 10px 20px -6px #2224;
+}
+main[data-docs-islands-landing] .landing-composition .landing-link-secondary {
+  color: light-dark(#242424, #ededed);
+}
+main[data-docs-islands-landing] .landing-composition .landing-link-primary {
+  box-shadow: inset 0 1px 1px #ffffff39, 0 1px 2px #0003;
+}
+
+[data-docs-islands-landing] .landing-composition .resource-showcase {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: minmax(180px, 1fr);
+  gap: var(--landing-gap);
+  background: transparent;
+  overflow: visible;
+}
+
+.showcase-tile {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: end;
+  min-inline-size: 0;
+  --showcase-padding: clamp(14px, 1.64vw, 24px);
+  padding: var(--showcase-padding);
+  overflow: hidden;
+  border-radius: var(--landing-radius);
+  color: #fff !important;
+  background: radial-gradient(ellipse at 60% 33%, var(--art-tint), var(--art-base) 72%);
+}
+.showcase-tile[data-motif="wheel"] { --art-base: #151c30; --art-tint: #6578ae; }
+.showcase-tile[data-motif="watch"] { --art-base: #242827; --art-tint: #9a8060; }
+.showcase-tile[data-motif="reader"] { --art-base: #141a28; --art-tint: #6a7e9d; }
+.showcase-tile[data-motif="map"] { --art-base: #27201e; --art-tint: #695242; }
+.showcase-tile::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(transparent 56%, #070b11c9);
+  pointer-events: none;
+}
+[data-docs-islands-landing] .showcase-tile canvas {
+  z-index: -2;
+  visibility: hidden;
+  pointer-events: none;
+}
+[data-docs-islands-landing] .showcase-tile canvas[data-rendered] { visibility: visible; }
+.showcase-caption {
+  display: grid;
+  gap: .2rem;
+  min-inline-size: 0;
+  line-height: 1.16;
+}
+.showcase-caption strong { font-size: clamp(0.94rem, 1.4vw, 1.4rem); font-weight: 590; }
+.showcase-caption small {
+  font-size: clamp(.68rem, .9vw, .9rem);
+  line-height: 1.32;
+  color: #ffffffdc;
+  text-wrap: balance;
+}
+@media (width <= 380px) {
+  [data-docs-islands-landing] .landing-composition .resource-showcase {
+    grid-auto-rows: minmax(218px, 1fr);
+  }
+  .showcase-caption small { min-block-size: 2lh; }
+}
+.showcase-tile:focus-visible { outline-offset: -5px !important; }
+
+.showcase-interactive {
+  container-type: size;
+  --showcase-unit: calc(min(100cqw, 100cqh) + 2 * var(--showcase-padding));
+}
+.showcase-detail-link {
+  position: absolute;
+  z-index: 2;
+  /* 44px hit target, 16px glyph: align the glyph with the caption gutter. */
+  --arrow-inset: calc(var(--showcase-padding) - 14px);
+  inset: var(--arrow-inset) var(--arrow-inset) auto auto;
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  color: white;
+  border-radius: 9px;
+}
+[data-docs-islands-landing] .showcase-detail-link .showcase-arrow { inline-size: 16px; block-size: 16px; }
+.showcase-detail-link:hover .showcase-arrow { opacity: .75; }
+[data-docs-islands-landing] .showcase-detail-link:focus-visible { outline-offset: -4px; }
+
+.showcase-wheel-control, .showcase-model-control {
+  position: absolute;
+  inset: 42% auto auto 50%;
+  translate: -50% -50%;
+}
+.showcase-wheel-control {
+  display: grid;
+  place-items: center;
+  inline-size: calc(var(--showcase-unit) * .575);
+  aspect-ratio: 1;
+  cursor: grab;
+  border-radius: 50%;
+  touch-action: none;
+  user-select: none;
+}
+.showcase-wheel-control:active { cursor: grabbing; }
+.showcase-wheel-control:focus-visible, .showcase-model-control:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+.showcase-wheel-number {
+  font-size: clamp(15px, 12cqi, 46px);
+  font-variant-numeric: tabular-nums;
+  font-weight: 560;
+  letter-spacing: -.06em;
+  color: #e4ecff;
+}
+.showcase-track-name {
+  position: absolute;
+  inset: 72% 0 auto;
+  text-align: center;
+  color: #e4ecff;
+  font-size: clamp(10px, 4cqi, 13px);
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .showcase-track-name { animation: showcase-track-in 135ms ease-out; }
+  @keyframes showcase-track-in {
+    from { opacity: .48; translate: 0 2px; }
+    to { opacity: 1; translate: 0 0; }
+  }
+}
+.showcase-interactive:not(:has(canvas[data-rendered])) .showcase-wheel-control { border: 2px solid #b9c8ef; }
+[data-docs-islands-landing] .landing-art .showcase-flap-switch:not([hidden]) {
+  position: absolute;
+  inset: 42% auto auto 50%;
+  translate: -50% -50%;
+  display: grid;
+  grid-template-rows: 19% 1fr 20%;
+  gap: 5%;
+  inline-size: calc(.71 * var(--showcase-unit));
+  block-size: calc(.348 * var(--showcase-unit));
+  min-inline-size: 0;
+  padding: 0;
+  border: 0;
+  border-radius: clamp(3px, 2cqi, 8px);
+  background: transparent;
+  color: #eeeae1;
+  touch-action: manipulation;
+}
+[data-docs-islands-landing] .landing-art .showcase-flap-switch:not([hidden]):hover {
+  background: transparent;
+}
+.showcase-flap-plate, .showcase-flap-strip {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  inline-size:100%;
+  color:#c7ccce;
+  font: 640 clamp(7px, 2.6cqi, 10px)/1 ui-monospace,monospace;
+  letter-spacing:.075em;
+}
+.showcase-flap-plate {
+  box-sizing: border-box;
+  padding-inline: clamp(5px, 2.2cqi, 9px);
+  padding-block-start: clamp(2px, .75cqi, 3px);
+  white-space: nowrap;
+}
+@media (width <= 360px) {
+  .showcase-flap-plate { letter-spacing: .025em; }
+}
+.showcase-flap-strip { letter-spacing:.04em; color:#d4dadc; }
+.showcase-flap-strip code { font: inherit; color:inherit; }
+.showcase-flap-strip i {
+  inline-size: 4px;
+  block-size: 4px;
+  border-radius: 50%;
+  background: #e3ae63;
+  box-shadow: 0 0 7px #e5b86c79;
+}
+.showcase-flaps {
+  inline-size:100%;
+  block-size:100%;
+  min-block-size:0;
+  display:grid;
+  grid-template-columns: repeat(5,minmax(0,1fr));
+  gap: clamp(2px,1.2cqi,5px);
+}
+.showcase-flap {
+  position:relative;
+  display:grid;
+  place-items:center;
+  isolation:isolate;
+  min-block-size:0;
+  overflow:hidden;
+  border-radius: clamp(2px,1cqi,5px);
+  background: linear-gradient(#373a3b 0%,#282a2a 49%,#17191a 50%,#2a2d2e 100%);
+  box-shadow: inset 0 1px 0 #ffffff32, inset 0 -1px 0 #0009, 0 2px 3px #0008;
+  font: 660 clamp(17px,11.6cqi,44px)/1 var(--docs-typography-body,sans-serif);
+  perspective:300px;
+  text-shadow: 0 1px 1px #0008;
+}
+.showcase-flap::after {
+  content:'';
+  position:absolute;
+  z-index:3;
+  inset:50% 0 auto;
+  block-size:1px;
+  background:#08090a;
+  box-shadow: 0 1px 0 #ffffff39;
+}
+.showcase-flap-old,.showcase-flap-old-bottom,.showcase-flap-new { display:none; }
+@media (prefers-reduced-motion: no-preference) {
+  .showcase-flap-old,.showcase-flap-old-bottom,.showcase-flap-new {
+    position:absolute;
+    display:block;
+    inset:0;
+    pointer-events:none;
+    transform-style:preserve-3d;
+    backface-visibility:hidden;
+  }
+  .showcase-flap-old::before,.showcase-flap-old-bottom::before,.showcase-flap-new::before {
+    position:absolute;
+    display:grid;
+    place-items:center;
+    inset:0;
+    content:attr(data-glyph);
+    background:linear-gradient(#393c3d,#282a2b 50%,#17191a 51%,#2a2d2e);
+  }
+  .showcase-flap-old {
+    clip-path:inset(0 0 50%);
+    z-index:2;
+    animation:turn-flap-old 290ms var(--flap-delay) ease-in both;
+  }
+  .showcase-flap-old-bottom {
+    clip-path:inset(50% 0 0);
+    z-index:1;
+    animation: turn-flap-delay 290ms var(--flap-delay) linear both;
+  }
+  @keyframes turn-flap-delay {
+    0%,49% { visibility:visible; }
+    50%,100% { visibility:hidden; }
+  }
+  .showcase-flap-new {
+    clip-path:inset(50% 0 0);
+    z-index:2;
+    animation:turn-flap-new 290ms var(--flap-delay) ease-out both;
+  }
+  @keyframes turn-flap-old {
+    0% { transform:rotateX(0); }
+    49% { transform:rotateX(-90deg); }
+    50%,100% { visibility:hidden; }
+  }
+  @keyframes turn-flap-new {
+    0%,49% { visibility:hidden; transform:rotateX(90deg); }
+    50% { visibility:visible; transform:rotateX(90deg); }
+    100% { transform:rotateX(0); }
+  }
+}
+.showcase-flap-live {
+  position:absolute;
+  inline-size:1px;
+  block-size:1px;
+  overflow:hidden;
+  clip-path:inset(50%);
+  white-space:nowrap;
+}
+.showcase-tile:not(:has(canvas[data-rendered])) .showcase-flap-switch:not([hidden]) {
+  box-shadow:0 0 0 8px #55595a,0 0 0 9px #d2d7d74e;
+  background:#1a1c1d;
+}
+.showcase-model-control {
+  inline-size: calc(.80 * var(--showcase-unit));
+  block-size: calc(.67 * var(--showcase-unit));
+  border-radius: 12%;
+  cursor: ew-resize;
+  touch-action: none;
+}
+.showcase-tile:not(:has(canvas[data-rendered])) .showcase-model-control {
+  background: #73675a;
+  transform: rotate(-16deg) skewX(17deg) scale(.72);
+}
+
+@media (width <= 600px) {
+  [data-docs-islands-landing] .landing-art .showcase-flap-switch:not([hidden]) {
+    inline-size: calc(.676 * var(--showcase-unit));
+  }
+}
+
+@media (width <= 600px) {
+  .showcase-track-name { inset: auto 0 calc(var(--showcase-padding) + 40px); line-height: 1; }
+}
+@media (width <= 380px) {
+  .showcase-track-name { inset-block-end: calc(var(--showcase-padding) + 54px); }
+}

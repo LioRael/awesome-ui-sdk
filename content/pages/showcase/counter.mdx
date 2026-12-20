@@ -1,0 +1,30 @@
+---
+title: Counter
+description: "A button that increments a local value."
+navigation: { hidden: true }
+---
+
+# Counter
+
+A button that increments a local value.
+
+<ContextContent>
+<When framework="react">
+
+```tsx
+import { useState } from "react"
+
+const [count, setCount] = useState(0)
+```
+
+</When>
+<When framework="solid">
+
+```tsx
+import { createSignal } from "solid-js"
+
+const [count, setCount] = createSignal(0)
+```
+
+</When>
+</ContextContent>

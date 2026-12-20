@@ -68,8 +68,8 @@ export function parseResources(markdown: string): Resource[] {
   return resources;
 }
 
-export function filterResources(
-  resources: Resource[],
+export function filterResources<T extends Resource>(
+  resources: readonly T[],
   query: string,
   category: Category | 'all',
   framework: FrameworkFilter = 'all',
@@ -82,4 +82,22 @@ export function filterResources(
       && (framework === 'all' || resource.frameworks.includes(framework))
       && words.every((word) => text.includes(word));
   });
+}
+
+/** Keep catalogue groups and framework names consistent across its views. */
+export function groupResources<T extends Resource>(entries: readonly T[]) {
+  const groups = new Map<Category, T[]>();
+  for (const entry of entries) {
+    const group = groups.get(entry.category);
+    if (group) group.push(entry);
+    else groups.set(entry.category, [entry]);
+  }
+  return [...groups].map(([id, resources]) => ({
+    category: categories.find((category) => category.id === id)!,
+    entries: resources,
+  }));
+}
+
+export function supportedFrameworks(entry: Pick<Resource, 'frameworks'>) {
+  return frameworks.filter(({ id }) => entry.frameworks.includes(id));
 }
