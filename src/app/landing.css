@@ -1,5 +1,8 @@
 main[data-docs-islands-landing] {
   min-block-size: 100svh;
+  /* The standalone landing is outside the themed docs shell. Its palette still
+     needs a color scheme when the saved appearance is System (no root attribute). */
+  color-scheme: light dark;
   --docs-landing-title-size: clamp(34px, 12.5cqw, 144px);
   --docs-shape-panel-radius: 14px;
   --docs-landing-art-height: 340px;
@@ -7,7 +10,7 @@ main[data-docs-islands-landing] {
   /* Keep the stock Mark composition; give this catalogue its own palette. */
   --landing-background: light-dark(#fff, #141414);
   --landing-inset: light-dark(#e8e8e8, #282828);
-  --docs-landing-surface: light-dark(#f3f3f3, #1c1c1c);
+  --docs-landing-surface: light-dark(#f3f3f3, #242424);
   --docs-landing-accent: light-dark(#282828, #f0f0f0);
   --docs-landing-text: light-dark(#535353, #bfbfbf);
   --docs-landing-back: #c0c7d0;
@@ -17,6 +20,14 @@ main[data-docs-islands-landing] {
   --docs-landing-action-hover: light-dark(#35455d, #c6d0df);
   --docs-color-focus: light-dark(#555, #c7c7c7);
   --docs-landing-on-action: light-dark(#fff, #1d2633);
+}
+
+html[data-docs-theme="light"] main[data-docs-islands-landing] {
+  color-scheme: light;
+}
+
+html[data-docs-theme="dark"] main[data-docs-islands-landing] {
+  color-scheme: dark;
 }
 
 /* Mark's stock shadows use green; leave the hue to the mark and primary action. */
