@@ -1,6 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
+import type { PointerEvent } from 'react';
 import { createDimensionSelectModel, DimensionSelectParts as Select } from '@docs-sdk-dev/react/dimension-picker';
 import { catalogueChoices, type CatalogueDimension } from '../lib/dimensions';
 
@@ -38,6 +39,29 @@ function Icon({ name }: { name: string }) {
   );
 }
 
+// The shared Islands slider skips long or scrolling menus. Keep this opt-in
+// local to the framework picker and leave the Select's selection logic intact.
+function clearFrameworkHover(list: HTMLElement) {
+  delete list.dataset.catalogueHover;
+}
+
+function moveFrameworkHover(event: PointerEvent<HTMLDivElement>) {
+  if (event.pointerType !== 'mouse' || !(event.target instanceof Element)) return;
+  const list = event.currentTarget;
+  const row = event.target.closest<HTMLElement>('[data-slot="select-item"]');
+  if (!row || row.parentElement !== list || row.getAttribute('aria-disabled') === 'true') {
+    clearFrameworkHover(list);
+    return;
+  }
+  const offset = String(row.offsetTop);
+  const wasVisible = Boolean(list.dataset.catalogueHover);
+  if (wasVisible && list.dataset.catalogueHoverOffset === offset) return;
+  list.dataset.catalogueHover = wasVisible ? 'moving' : 'entered';
+  list.dataset.catalogueHoverOffset = offset;
+  list.style.setProperty('--catalogue-hover-y', offset + 'px');
+  list.style.setProperty('--catalogue-hover-height', row.offsetHeight + 'px');
+}
+
 export function CatalogueDimensions({ current }: { current?: Record<CatalogueDimension, string> }) {
   const router = useRouter();
   return dimensions.map((dimension) => {
@@ -62,7 +86,11 @@ export function CatalogueDimensions({ current }: { current?: Record<CatalogueDim
         <Select.Content align="start" alignItemWithTrigger={false} sideOffset={4}
           className="docs-control-menu docs-control-menu--dimension"
           data-catalogue-options={dimension} data-docs-select-options={slides ? '' : undefined}>
-          <Select.Options>
+          <Select.Options
+            onPointerMove={slides ? undefined : moveFrameworkHover}
+            onPointerLeave={slides ? undefined : (event) => clearFrameworkHover(event.currentTarget)}
+            onKeyDownCapture={slides ? undefined : (event) => clearFrameworkHover(event.currentTarget)}
+          >
             {model.items.map((item) => (
               <Select.Option key={item.value} value={item.value} label={item.label} disabled={item.disabled}>
                 <Icon name={item.value} />

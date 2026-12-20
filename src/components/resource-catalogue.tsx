@@ -11,10 +11,12 @@ export function ResourceCatalogue({
   filtered: boolean;
 }) {
   if (entries.length === 0) return (
-    <p>No resources match these filters. <Link href="/resources">Clear filters</Link>.</p>
+    <div className="prose">
+      <p>No resources match these filters. <Link href="/resources">Clear filters</Link>.</p>
+    </div>
   );
 
-  return <>
+  return <div className="prose">
     {!filtered && <p>Browse all {entries.length} resources. Filter by category or framework, or select a project to see its details.</p>}
     {groupResources(entries).map(({ category, entries: resources }) => (
       <section key={category.id} aria-labelledby={category.id}>
@@ -31,12 +33,12 @@ export function ResourceCatalogue({
         </Cards.Root>
       </section>
     ))}
-  </>;
+  </div>;
 }
 
 export function ResourceDetails({ entry }: { entry: CatalogueEntry }) {
   const category = groupResources([entry])[0]!.category;
-  return <>
+  return <div className="prose">
     {entry.links.length > 0 && <>
       <Heading.Root depth={2} anchor="project-links">Project links</Heading.Root>
       <Cards.Root>
@@ -50,5 +52,5 @@ export function ResourceDetails({ entry }: { entry: CatalogueEntry }) {
     </>}
     <Heading.Root depth={2} anchor="related-resources">Related resources</Heading.Root>
     <p><Link href={`/resources?category=${category.id}`}>Browse more {category.heading.toLowerCase()}</Link>.</p>
-  </>;
+  </div>;
 }

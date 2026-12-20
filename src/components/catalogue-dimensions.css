@@ -33,3 +33,55 @@
     display: none;
   }
 }
+
+/* Separate the catalogue filters from the first navigation group, not from each other. */
+.ui-sidebar-rail > [data-docs-nav="reading-filters"]:has(> [data-catalogue-dimension]) {
+  margin-block-end: 12px;
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  [data-catalogue-options="framework"] [data-slot="select-list"] {
+    position: relative;
+    isolation: isolate;
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto;
+      block-size: var(--catalogue-hover-height, 0px);
+      transform: translateY(var(--catalogue-hover-y, 0px));
+      border-radius: var(--docs-popup-item-radius, 8px);
+      background: var(--docs-popup-hover, color-mix(in srgb, currentColor 8%, transparent));
+      opacity: 0;
+      z-index: -1;
+      pointer-events: none;
+      transition: opacity 100ms ease-out;
+    }
+
+    &[data-catalogue-hover] {
+      &::before {
+        opacity: 1;
+      }
+
+      > [data-slot="select-item"][data-highlighted]:not(:active) {
+        background: transparent;
+        box-shadow: none;
+      }
+    }
+
+    &[data-catalogue-hover="moving"]::before {
+      transition: transform 180ms var(--islands-ease-out, ease-out), opacity 100ms ease-out;
+    }
+  }
+
+  [data-catalogue-options="framework"][data-modality="keyboard"] [data-slot="select-list"] {
+    &::before {
+      visibility: hidden;
+    }
+
+    &[data-catalogue-hover] > [data-slot="select-item"][data-highlighted]:not(:active) {
+      background: var(--docs-popup-hover);
+      box-shadow: var(--docs-popup-highlight-shadow, none);
+    }
+  }
+}
