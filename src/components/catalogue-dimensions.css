@@ -1,0 +1,35 @@
+/* The stock standalone Next outline stretches its appearance trigger to the full rail. */
+[data-docs-islands-shell] [data-docs-appearance-location="outline"] > [data-docs-layout-appearance],
+[data-docs-islands-shell] [data-docs-appearance-location="outline"] > [data-docs-layout-appearance] [data-slot="select-trigger"] {
+  inline-size: fit-content;
+}
+
+.docs-navigation-filters:has(> [data-catalogue-dimension]) {
+  --islands-dimension-label-display: flex;
+  display: grid;
+  gap: 4px;
+}
+
+.docs-navigation-filters [data-catalogue-dimension] {
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+[data-catalogue-options] [data-slot="select-item"] {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+[data-catalogue-options] [data-catalogue-icon] {
+  flex: none;
+  color: var(--docs-color-control);
+}
+
+/* The mobile drawer owns the same controls; don't also render the desktop rail's row. */
+@media (width <= 760px) {
+  .ui-sidebar-rail:has(.nav-mobile [data-docs-nav="drawer-filters"])
+    > [data-docs-nav="reading-filters"]:has(> [data-catalogue-dimension]) {
+    display: none;
+  }
+}

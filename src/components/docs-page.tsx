@@ -5,6 +5,7 @@ import '@docs-sdk-dev/react/page-actions.css';
 import { DocsPage, type PresentedPage } from '@docs-sdk-dev/react/server';
 import { composeThemes, defineTheme } from '@docs-sdk-dev/react/theme';
 import { CatalogueDimensions } from './catalogue-dimensions';
+import './catalogue-dimensions.css';
 
 const readerActions = pageActionsTheme({
   markdown: (route) => route.startsWith('/resources') ? '/api/markdown' + route.replace(/\/$/, '') : undefined,
