@@ -18,6 +18,7 @@ type Selection = Parameters<typeof CatalogueDimensions>[0]['current'];
 export function DocsSitePage({ page, dimensions }: { page: PresentedPage; dimensions?: Selection }) {
   const theme = composeThemes(readerActions, defineTheme({
     slots: {
+      'header.navigation': null,
       'navigation.filters': () => <CatalogueDimensions current={dimensions} />,
       'navigation.drawer': () => (
         <div className="docs-navigation-filters" data-docs-nav="drawer-filters">

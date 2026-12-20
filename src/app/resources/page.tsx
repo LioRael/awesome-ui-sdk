@@ -1,9 +1,9 @@
 import { notFound } from 'next/navigation';
-import { Cards } from '@docs-sdk-dev/react/content';
+import { ResourceCatalogue } from '../../components/resource-catalogue';
 import { DocsSitePage } from '../../components/docs-page';
 import { resourceDocs } from '../../lib/resource-docs';
 import { resources } from '../../lib/resource-content';
-import { categories, filterResources, frameworkFilters } from '../../lib/resources';
+import { categories, filterResources, frameworkFilters, groupResources } from '../../lib/resources';
 
 type Query = Record<string, string | string[] | undefined>;
 type Props = { searchParams: Promise<Query> };
@@ -15,7 +15,7 @@ export async function generateMetadata() {
     ...(process.env.VERCEL_ENV === 'preview' && { robots: { index: false, follow: false } }) };
 }
 
-export default async function RegistryPage({ searchParams }: Props) {
+export default async function ResourcesPage({ searchParams }: Props) {
   const page = await resourceDocs.getPage(['resources']);
   if (!page) notFound();
   const params = await searchParams;
@@ -26,24 +26,18 @@ export default async function RegistryPage({ searchParams }: Props) {
   const matching = filtered ? filterResources(resources, query, category, framework) : resources;
   return <DocsSitePage dimensions={{ category, framework }} page={{
     ...page,
-    outline: filtered ? [] : page.outline,
+    outline: groupResources(matching).map(({ category }) => ({
+      anchor: category.id, text: category.heading, level: 2,
+    })),
     document: {
       ...page.document,
       ...(filtered && {
         description: `${matching.length} matching ${matching.length === 1 ? 'resource' : 'resources'}`,
       }),
-      nativeView: { module: 'registry-dimensions', layout: 'docs', bodyOnly: true, semantic: !filtered },
+      nativeView: { module: 'registry-dimensions', layout: 'docs', bodyOnly: true, semantic: true },
     },
     native: {
-      default: ({ children }) => <>
-        {!filtered ? children : matching.length > 0
-          ? <Cards.Root>
-            {matching.map((entry) => <Cards.Item key={entry.id}>
-              <Cards.Link href={`/resources/${entry.id}`}>{entry.name}</Cards.Link>
-            </Cards.Item>)}
-          </Cards.Root>
-          : <p>No resources match these dimensions.</p>}
-      </>,
+      default: () => <ResourceCatalogue entries={matching} filtered={filtered} />,
     },
   }} />;
 }

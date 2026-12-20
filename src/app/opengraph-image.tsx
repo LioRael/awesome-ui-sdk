@@ -49,7 +49,7 @@ export default async function OpenGraphImage() {
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, letterSpacing: -.7 }}>
           <span>awesome</span><span style={{ color: blue }}>/</span><span>ui sdk</span>
         </div>
-        <span style={{ color: muted }}>Community Registry</span>
+        <span style={{ color: muted }}>Community Resources</span>
       </div>
 
       <div style={{ display: 'flex', position: 'absolute', top: 117, bottom: 111, left: 582, width: 1, background: rule }} />

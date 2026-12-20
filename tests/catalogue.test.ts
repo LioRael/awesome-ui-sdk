@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { expect, test } from 'vitest';
 import { generateReadme, generateRegistryIndex, readCatalogue } from '../src/lib/catalogue';
+import { appendResourceDetails } from '../src/lib/resource-markdown';
 import { parseResources } from '../src/lib/resources';
 
 test('frontmatter drives the catalogue and the bounded README listing without dropping links', () => {
@@ -47,4 +48,19 @@ test('every curated project links to a native detail route exactly once', () => 
   for (const { id } of resources) expect(index.split(`](/resources/${id})`)).toHaveLength(2);
   for (const { category } of resources) expect(index).toContain(`[#${category}]`);
   expect(index).toContain('## Framework adapters');
+});
+
+
+test('detail Markdown retains authored notes, real framework names and project links', () => {
+  const entry = readCatalogue().find(({ id }) => id === 'acme-board')!;
+  const result = appendResourceDetails('# Acme Board\n\nA project note.\n', entry);
+  expect(result).toContain(entry.description);
+  expect(result).toContain('A project note.');
+  expect(result).toContain('**Frameworks:** Ember');
+  expect(result).toContain(`[Project website](${entry.url})`);
+  expect(result).toContain('[UI SDK integration]');
+  expect(result).toContain('/resources?category=showcases');
+  const listed = appendResourceDetails('# Acme Board\n\n' + entry.description, { ...entry, frameworks: [] });
+  expect(listed.split(entry.description)).toHaveLength(2);
+  expect(listed).not.toContain('**Frameworks:**');
 });
