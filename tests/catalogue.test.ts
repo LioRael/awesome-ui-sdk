@@ -64,3 +64,24 @@ test('detail Markdown retains authored notes, real framework names and project l
   expect(listed.split(entry.description)).toHaveLength(2);
   expect(listed).not.toContain('**Frameworks:**');
 });
+
+
+test('the one-file contribution example works without optional arrays', () => {
+  const guide = readFileSync('CONTRIBUTING.md', 'utf8');
+  const example = /```markdown\n([\s\S]*?)```/.exec(guide)?.[1];
+  expect(example).toBeDefined();
+  const scratch = mkdtempSync(join(tmpdir(), 'awesome-contribution-'));
+  try {
+    const file = join(scratch, 'example-project.md');
+    writeFileSync(file, example! + '\nOptional project notes.\n');
+    const [entry] = readCatalogue(scratch);
+    expect(entry).toMatchObject({ id: 'example-project', category: 'libraries', frameworks: [], links: [] });
+    expect(generateRegistryIndex([entry])).toContain('](/resources/example-project)');
+    writeFileSync(file, example!.replace('category: libraries', 'category: libraries\nframeworks: null'));
+    expect(() => readCatalogue(scratch)).toThrow('Invalid catalogue metadata');
+    writeFileSync(file, example!.replace('category: libraries', 'category: libraries\nlinks: [unknown]'));
+    expect(() => readCatalogue(scratch)).toThrow('Invalid catalogue metadata');
+  } finally {
+    rmSync(scratch, { force: true, recursive: true });
+  }
+});

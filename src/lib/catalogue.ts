@@ -38,7 +38,7 @@ export function readCatalogue(directory = join(process.cwd(), 'content/pages/res
     const frontmatter = /^---\r?\n([\s\S]+?)\r?\n---(?:\r?\n|$)/.exec(raw);
     if (!frontmatter) throw new Error(`Missing frontmatter: ${file}`);
     const fields = parse(frontmatter[1]);
-    const { id, title: name, description, website: url, category, frameworks: runtimes, links } = fields ?? {};
+    const { id, title: name, description, website: url, category, frameworks: runtimes = [], links = [] } = fields ?? {};
     if (typeof id !== 'string' || !idPattern.test(id) || file !== `${id}.md` ||
         !label(name) || typeof description !== 'string' || !description.trim() || /[\r\n]/.test(description) ||
         !secureUrl(url) || !categories.some((item) => item.id === category) ||
