@@ -30,27 +30,52 @@ test('framework metadata supports multiple runtimes without changing description
   expect(second).toMatchObject({ description: 'Second tool.', frameworks: ['web-components'], links: [{ label: 'Source', url: 'https://github.com/example/tool' }] });
 });
 
+// Keep filtering expectations independent of mutable catalogue data. The
+// catalogue integration test above still checks the real resource collection.
+const filterFixture = parseResources(`## Component libraries
+- [Lenso UI](https://example.com/lenso) - React components using StyleX. <!-- frameworks: react -->
+- [audio/ui](https://example.com/audio) - Audio controls. <!-- frameworks: react vue svelte web-components -->
+- [Other audio](https://example.com/other-audio) - Audio controls. <!-- frameworks: react -->
+## Framework adapters
+- [ember-ui-sdk](https://example.com/ember) - Ember framework adapter. <!-- frameworks: ember -->
+- [foldkit-ui-sdk](https://example.com/foldkit) - Foldkit framework adapter. <!-- frameworks: web-components -->
+- [ngx-ui-sdk](https://example.com/angular) - Angular framework adapter. <!-- frameworks: angular -->
+- [ui-sdk-octane](https://example.com/octane) - Octane framework adapter. <!-- frameworks: octane -->
+## Tools
+- [UI Lab](https://example.com/lab) - Agent playground. <!-- frameworks: react -->
+- [UI SDK Agent Inspector](https://example.com/inspector) - Inspect agent calls. <!-- frameworks: react -->
+- [Unrelated tool](https://example.com/tool) - Inspect layouts.
+## Examples and showcases
+- [Perpetual](https://example.com/perpetual) - Web Components showcase. <!-- frameworks: web-components -->
+- [Other showcase](https://example.com/showcase) - Agent web application. <!-- frameworks: react -->
+## Official resources
+- [Official documentation](https://example.com/docs) - Component reference. <!-- frameworks: react -->
+`);
+
 test('framework filtering intersects with search and category, including cross-framework resources', () => {
-  expect(filterResources(resources, 'audio', 'libraries', 'vue').map(({ name }) => name)).toEqual(['audio/ui']);
-  expect(filterResources(resources, 'audio', 'libraries', 'solid')).toEqual([]);
-  expect(filterResources(resources, '', 'adapters', 'octane').map(({ name }) => name)).toEqual(['ui-sdk-octane']);
-  expect(filterResources(resources, 'web', 'showcases', 'web-components').map(({ name }) => name)).toContain('Perpetual');
+  expect(filterResources(filterFixture, 'audio', 'libraries', 'vue').map(({ name }) => name)).toEqual(['audio/ui']);
+  expect(filterResources(filterFixture, 'audio', 'libraries', 'solid')).toEqual([]);
+  expect(filterResources(filterFixture, '', 'adapters', 'octane').map(({ name }) => name)).toEqual(['ui-sdk-octane']);
+  expect(filterResources(filterFixture, 'web', 'showcases', 'web-components').map(({ name }) => name)).toContain('Perpetual');
 });
 
 test('search combines words, ignores case and whitespace, and intersects with the category', () => {
-  expect(filterResources(resources, '  REACT   stylex ', 'all').map((resource) => resource.name)).toEqual(['Lenso UI']);
-  expect(filterResources(resources, 'agent', 'tools').map((resource) => resource.name)).toEqual(['UI Lab', 'UI SDK Agent Inspector']);
-  expect(filterResources(resources, 'lenso', 'tools')).toEqual([]);
+  expect(filterResources(filterFixture, '  REACT   stylex ', 'all').map((resource) => resource.name)).toEqual(['Lenso UI']);
+  expect(filterResources(filterFixture, 'agent', 'tools').map((resource) => resource.name)).toEqual(['UI Lab', 'UI SDK Agent Inspector']);
+  expect(filterResources(filterFixture, 'lenso', 'tools')).toEqual([]);
   for (const category of categories) {
+    const matches = filterResources(filterFixture, '   ', category.id);
+    expect(matches.length).toBeGreaterThan(0);
+    expect(matches.every((resource) => resource.category === category.id)).toBe(true);
     expect(filterResources(resources, '   ', category.id).every((resource) => resource.category === category.id)).toBe(true);
   }
 });
 
 test('framework adapters are parsed into their own category and excluded from libraries', () => {
-  const adapters = filterResources(resources, '', 'adapters');
+  const adapters = filterResources(filterFixture, '', 'adapters');
   expect(adapters.map((resource) => resource.name)).toEqual(['ember-ui-sdk', 'foldkit-ui-sdk', 'ngx-ui-sdk', 'ui-sdk-octane']);
-  expect(filterResources(resources, 'framework angular', 'adapters').map((resource) => resource.name)).toEqual(['ngx-ui-sdk']);
+  expect(filterResources(filterFixture, 'framework angular', 'adapters').map((resource) => resource.name)).toEqual(['ngx-ui-sdk']);
   for (const adapter of adapters) {
-    expect(filterResources(resources, adapter.name, 'libraries')).toEqual([]);
+    expect(filterResources(filterFixture, adapter.name, 'libraries')).toEqual([]);
   }
 });
